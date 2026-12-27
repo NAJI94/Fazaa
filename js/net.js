@@ -1,6 +1,6 @@
 // القتال المباشر: اتصال من جهاز إلى جهاز (WebRTC) بدون خادم خاص باللعبة.
 // خادم PeerJS العام يعرّف الجهازين على بعض فقط، والأوامر تنتقل بينهما مباشرة.
-const PRE = 'fazaa-v2-', VER = 2; let lib;
+const PRE = 'fazaa-v3-', VER = 3; let lib;
 const load = () => lib || (lib = new Promise((ok, no) => { if (window.Peer) return ok(); const s = document.createElement('script'); s.src = new URL('../vendor/peerjs.min.js', import.meta.url); s.onload = ok; s.onerror = () => { lib = null; no(new Error('net')); }; document.head.append(s); }));
 const cfg = () => window.FAZAA_PEER || {};
 const mk = id => new Promise((ok, no) => { const p = id ? new window.Peer(id, cfg()) : new window.Peer(cfg()); let d = 0; const t = setTimeout(() => { if (!d) { d = 1; p.destroy(); no(new Error('net')); } }, 12000); p.on('open', () => { if (!d) { d = 1; clearTimeout(t); ok(p); } }); p.on('error', e => { if (!d) { d = 1; clearTimeout(t); p.destroy(); no(e); } }); });
