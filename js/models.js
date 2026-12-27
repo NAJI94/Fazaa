@@ -19,13 +19,13 @@ export class Mix {
     g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); return g;
   }
 }
-const cache = {}; const mem = (k, f) => cache[k] || (cache[k] = f());
-export const sph = (r = 1, a = 14, b = 10) => mem(`s${r},${a},${b}`, () => new T.SphereGeometry(r, a, b));
-export const dome = (r = 1) => mem('d' + r, () => new T.SphereGeometry(r, 16, 7, 0, 6.2832, 0, 1.5708));
+let LQ = 0; const cache = {}; const mem = (k, f) => cache[k + LQ] || (cache[k + LQ] = f()), q0 = (n, m) => LQ ? Math.max(m, Math.round(n * .5)) : n;
+export const sph = (r = 1, a = 14, b = 10) => mem(`s${r},${a},${b}`, () => new T.SphereGeometry(r, q0(a, 5), q0(b, 4)));
+export const dome = (r = 1) => mem('d' + r, () => new T.SphereGeometry(r, q0(16, 7), q0(7, 3), 0, 6.2832, 0, 1.5708));
 export const box = (x, y, z) => mem(`b${x},${y},${z}`, () => new T.BoxGeometry(x, y, z));
-export const cyl = (a, b, h, n = 12, open = false) => mem(`c${a},${b},${h},${n},${open}`, () => new T.CylinderGeometry(a, b, h, n, 1, open));
-export const cap = (r, h) => mem(`p${r},${h}`, () => new T.CapsuleGeometry(r, h, 4, 10));
-export const tor = (r, t, arc = 6.2832) => mem(`t${r},${t},${arc}`, () => new T.TorusGeometry(r, t, 6, 18, arc));
+export const cyl = (a, b, h, n = 12, open = false) => mem(`c${a},${b},${h},${n},${open}`, () => new T.CylinderGeometry(a, b, h, q0(n, Math.min(n, 5)), 1, open));
+export const cap = (r, h) => mem(`p${r},${h}`, () => new T.CapsuleGeometry(r, h, LQ ? 2 : 4, LQ ? 6 : 10));
+export const tor = (r, t, arc = 6.2832) => mem(`t${r},${t},${arc}`, () => new T.TorusGeometry(r, t, LQ ? 4 : 6, LQ ? 9 : 18, arc));
 export const lathe = pts => mem('l' + pts.join(), () => new T.LatheGeometry(pts.map(p => new T.Vector2(p[0], p[1])), 16));
 
 export const mat = new T.MeshStandardMaterial({ vertexColors: true, roughness: .72, metalness: .05, side: T.DoubleSide });
@@ -131,6 +131,27 @@ function catapult(team) {
   const a = new Mix(team); a.add(box(.1, .12, 1.5), W1, 0, 0, -.42); a.add(cyl(.2, .14, .12, 10), LEATH, 0, .06, -1.12); a.add(sph(.15, 8, 6), 0x8f8577, 0, .17, -1.12); a.add(box(.34, .36, .3), 0x6f675c, 0, -.12, .42); R.arm = { g: a.geo(), p: [0, 1.3, .12] }; return R;
 }
 
+function dragon(b, team) { // تنين بجناحين جلديين وذيل طويل
+  const R = {}, m = new Mix(team), c = b.c, c2 = b.c2, k = b.k || 1, H = b.horn || 0xe9dfc8;
+  m.add(sph(.36, 14, 10), c, 0, 0, 0, .15, 0, 0, [.85, .85, 1.55]); m.add(sph(.3, 12, 9), c2, 0, -.09, .08, .1, 0, 0, [.8, .8, 1.55]);
+  for (let i = 0; i < 5; i++) { const t = i / 4; m.add(sph(.2 - t * .05, 10, 8), c, 0, .12 + t * .42, .5 + t * .3 - t * t * .06, 0, 0, 0, [1, 1.1, 1]); m.add(sph(.13, 8, 6), c2, 0, .06 + t * .4, .58 + t * .32 - t * t * .06, 0, 0, 0, [1, 1.1, .9]); m.add(cyl(0, .05, .2, 4), H, 0, .32 + t * .46, .4 + t * .26, -.6); }
+  const hy = .68, hz = .92; m.add(sph(.2, 12, 9), c, 0, hy, hz, 0, 0, 0, [.95, .82, 1.1]); m.add(cap(.105, .2), c, 0, hy - .02, hz + .26, 1.5708, 0, 0, [1.1, 1, .8]); m.add(cap(.08, .18), c2, 0, hy - .14, hz + .2, 1.75, 0, 0, [1.1, 1, .6]);
+  for (const e of [-1, 1]) { m.add(cyl(.02, .055, .22, 6), H, e * .11, hy + .2, hz - .12, -.75, 0, -e * .25); m.add(cyl(0, .024, .2, 6), H, e * .15, hy + .34, hz - .27, -1.1, 0, -e * .15); m.add(sph(.05, 8, 6), b.eye || 0xffd23d, e * .125, hy + .07, hz + .12); m.add(sph(.022, 6, 5), BLACK, e * .15, hy + .07, hz + .15); m.add(box(.12, .03, .13), c, e * .12, hy + .125, hz + .1, .2, 0, -e * .3); m.add(sph(.022, 6, 5), BLACK, e * .05, hy + .06, hz + .42); for (let i = 0; i < 2; i++) m.add(cyl(0, .018, .08, 4), 0xfff6df, e * .06, hy - .09, hz + .3 + i * .08, 3.1); m.add(cap(.075, .16), c, e * .22, -.3, -.18, .5); m.add(sph(.08, 7, 5), c2, e * .22, -.46, -.1, 0, 0, 0, [1, .6, 1.3]); for (const t of [-1, 0, 1]) m.add(cyl(0, .022, .1, 4), H, e * .22 + t * .05, -.48, .02, 1.7); }
+  for (let i = 0; i < 7; i++) { const t = i / 6; m.add(sph(.22 - t * .16, 9, 7), c, Math.sin(t * 2.4) * .1, -.04 - t * .1 + t * t * .3, -.5 - t * 1.05, 0, 0, 0, [1, .9, 1.35]); if (i < 6) m.add(cyl(0, .05 - t * .02, .17, 4), H, Math.sin(t * 2.4) * .1, .17 - t * .16 + t * t * .3, -.5 - t * 1.05, -.5); } m.add(cyl(0, .16, .3, 4), b.fin || c2, Math.sin(2.4) * .1, .17, -1.72, -1.6, 0, 0, [1, 1, .3]);
+  m.add(tor(.2, .035), 'A', 0, .16, .52, .7); if (b.rider) { const u = human({ ...b.rider, ride: 1 }, team), y = .3; const g = u.body.g; g.scale(.72, .72, .72); g.translate(0, y - .3, -.12); join(m, g); for (const n of ['armL', 'armR']) { u[n].g.scale(.72, .72, .72); R[n] = { g: u[n].g, p: [u[n].p[0] * .72, u[n].p[1] * .72 + y - .3, -.12] }; } }
+  R.body = { g: m.geo(), p: [0, 0, 0] };
+  for (const e of [-1, 1]) { const w = new Mix(team); w.add(cap(.05, .5), c, e * .32, .1, 0, 0, 0, -e * 1.3); w.add(cap(.038, .75), c, e * .92, .14, -.06, 0, e * .1, e * 1.62); w.add(cyl(0, .035, .16, 5), H, e * .58, .22, .06, .4);
+    const pts = [[.12, 0, .1], [.6, .17, .06], [1.36, .1, -.06], [1.18, -.02, -.62], [.86, .02, -.42], [.62, -.04, -.78], [.38, 0, -.46], [.1, -.02, -.55]], g = new T.BufferGeometry(), v = []; for (let i = 1; i < pts.length - 1; i++) for (const q of [pts[0], pts[i], pts[i + 1]]) v.push(q[0] * e, q[1], q[2]); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); w.add(g, b.wing || c2); for (const q of [pts[3], pts[5]]) { const dx = q[0] - .6, dz = q[2] - .06, L = Math.hypot(dx, dz); w.add(cyl(.016, .026, L, 4), c, e * (.6 + dx / 2), .08, .06 + dz / 2, 1.5708, 0, -e * Math.atan2(dx, dz) + 0, 1); }
+    R[e < 0 ? 'wingL' : 'wingR'] = { g: w.geo(), p: [e * .14, .16, .06] }; }
+  for (const n in R) { R[n].g.scale(k, k, k); R[n].p = R[n].p.map(a => a * k); } return R;
+}
+function scorpion(team) {
+  const R = {}, m = new Mix(team), c = 0x8a5a24, c2 = 0x5c3513, y = .3; m.add(sph(.36, 12, 9), c, 0, y, .12, 0, 0, 0, [1, .55, 1.15]); for (let i = 0; i < 4; i++) m.add(sph(.32 - i * .045, 10, 7), i % 2 ? c2 : c, 0, y + .02, -.18 - i * .17, 0, 0, 0, [1, .55, .6]); m.add(box(.44, .03, .2), 'A', 0, y + .2, .1); m.add(sph(.06, 8, 6), 'C', 0, y + .23, .1); for (const e of [-1, 1]) { m.add(sph(.05, 7, 5), BLACK, e * .1, y + .13, .47); m.add(cap(.06, .26), c2, e * .38, y, .5, 1.2, 0, -e * .7); m.add(cap(.06, .2), c2, e * .5, y + .02, .74, 1.3, 0, e * .3); m.add(sph(.16, 9, 7), c, e * .46, y + .04, .98, 0, 0, 0, [.8, .6, 1.2]); m.add(cyl(0, .07, .3, 5), c2, e * .39, y + .04, 1.2, 1.5, 0, e * .15); m.add(cyl(0, .06, .26, 5), c2, e * .54, y + .04, 1.17, 1.5, 0, -e * .15); }
+  R.body = { g: m.geo(.2, .4), p: [0, 0, 0] }; const t = new Mix(team), P = [[0, 0], [.2, -.2], [.46, -.28], [.72, -.2], [.9, -.02]]; P.forEach((q, i) => t.add(sph(.15 - i * .012, 9, 7), i % 2 ? c2 : c, 0, q[0], q[1], 0, 0, 0, [.9, 1.1, 1])); t.add(sph(.13, 9, 7), c2, 0, .98, .16); t.add(cyl(0, .06, .3, 6), BLACK, 0, .92, .34, 1.9); R.arm = { g: t.geo(), p: [0, y + .05, -.74] };
+  let i = 0; for (const z of [.22, -.16]) for (const e of [-1, 1]) { const l = new Mix(team); for (const d of [-.1, .1]) { l.add(cap(.035, .26), c2, e * .16, .04, d, 0, 0, -e * 1.1); l.add(cap(.028, .26), c2, e * .36, -.09, d * 1.4, 0, 0, e * .5); } R['q' + i++] = { g: l.geo(), p: [e * .26, y, z] }; } for (const n in R) { R[n].g.scale(1.15, 1.15, 1.15); R[n].p = R[n].p.map(a => a * 1.15); } return R;
+}
+const spots = (c, n, L, H, r) => Array.from({ length: n }, (_, i) => { const a = i * 2.4, z = (i / (n - 1) - .5) * L * 1.5, x = Math.sin(a) * r * .98, y = H + r * .85 + Math.abs(Math.cos(a)) * r * .75; return [sph(.035 + (i % 3) * .008, 6, 4), c, x, y, z]; });
+const cat = o => ({ t: 'cat', len: .62, leg: .44, r: .2, neck: .16, snout: .12, ear: .09, tail: .55, tailr: .035, lr: .068, hoof: o.c, ...o });
 const horse = (c, mane, rider, o = {}) => ({ t: 'horse', c, mane, c2: o.c2 || c, len: .72, leg: .62, r: .25, neck: .42, snout: .26, ear: .14, tail: .42, tailr: .06, saddle: 1, seat: 1.05, rider, ...o });
 // ---- تعريف كل شخصية ----
 const D = {
@@ -151,6 +172,22 @@ const D = {
   duways: t => human({ skin: 3, head: 'veil', hc: 0x7d1238, hc2: 'A', gem: 0x39d6b4, dress: 1, robe: 0x9a1746, robe2: GOLD, w: 'sickle', w2: 'sickle', lip: 0xc01f3c, soft: 1, belt: GOLD }, t, 1.08),
   daryah: t => human({ skinc: 0x4fae9e, head: 'shell', eye: 0xffd25a, brow: 0x24665f, body: 'bare', robe: 'A', w: 'trident', bulk: 1.45 }, t, 1.45),
   manj: t => catapult(t),
+  leopard: t => quad(cat({ c: 0xe3a951, c2: 0xf4e2bd, eye: 0x2f7a2a, k: .95, fx: [...spots(0x4a2c16, 22, .62, .44, .2), [sph(.17, 10, 8), 0xe3a951, 0, .87, .72], [sph(.09, 8, 6), 0xf4e2bd, 0, .81, .87], [sph(.03, 6, 5), BLACK, 0, .84, .95], [sph(.026, 6, 5), 0x3f8a2a, -.075, .92, .855], [sph(.026, 6, 5), 0x3f8a2a, .075, .92, .855], [tor(.17, .032), 'A', 0, .72, .55, 1.0]] }), t),
+  lion: t => quad(cat({ c: 0xd9a04a, c2: 0xf0d6a0, r: .25, len: .68, leg: .5, eye: 0x6b3a10, k: 1.12, fx: [...Array.from({ length: 13 }, (_, i) => { const a = i / 13 * 6.283; return [sph(.13, 8, 6), i % 2 ? 0x8a4a1c : 0x733c16, Math.sin(a) * .23, 1.0 + Math.cos(a) * .24, .7, 0, 0, 0, [1, 1, 1.2]]; }), [sph(.2, 10, 8), 0xd9a04a, 0, 1.0, .82], [sph(.11, 8, 6), 0xf0d6a0, 0, .93, 1.0], [sph(.036, 6, 5), BLACK, 0, .97, 1.1], [sph(.03, 6, 5), BLACK, -.085, 1.06, .98], [sph(.03, 6, 5), BLACK, .085, 1.06, .98], [box(.09, .02, .03), 0x733c16, -.085, 1.11, .985, 0, 0, -.3], [box(.09, .02, .03), 0x733c16, .085, 1.11, .985, 0, 0, .3], [sph(.07, 7, 5), 0x733c16, 0, .34, -.98], [tor(.25, .04), 'A', 0, .82, .5, 1.0]] }), t),
+  oryx: t => quad({ t: 'oryx', c: 0xf6f0e4, c2: 0x4a372c, mane: 0x4a372c, len: .66, leg: .6, r: .215, neck: .34, snout: .24, ear: .13, tail: .36, tailr: .035, lr: .055, hoof: 0x3a2a20, fx: [[cyl(0, .032, .95, 6), 0x2c211c, -.07, 1.72, .62, -.42, 0, .06], [cyl(0, .032, .95, 6), 0x2c211c, .07, 1.72, .62, -.42, 0, -.06], [box(.1, .2, .03), 0x4a372c, 0, 1.2, .93, -.5], [tor(.19, .035), 'A', 0, .92, .5, .9], [box(.5, .05, .4), 'A', 0, 1.0, -.03]] }, t),
+  elephant: t => quad({ t: 'ele', c: 0x8b8a92, c2: 0x76757e, len: .72, leg: .62, r: .46, tall: 1.12, lr: .17, neck: .1, snout: .1, ear: .02, tail: .42, tailr: .035, hoof: 0xd9d0c2, k: 1.05, seat: 1.62, rider: { skin: 2, head: 'turban', hc: 'A', hc2: 'C', robe: WHITE, w: 'spear', wa: 1.1, beard: true }, fx: [[sph(.36, 12, 9), 0x8b8a92, 0, 1.28, .82, 0, 0, 0, [.95, 1, .95]], [cap(.13, .34), 0x8b8a92, 0, 1.0, 1.2, .35], [cap(.1, .32), 0x7f7e87, 0, .62, 1.3, .08], [cap(.075, .2), 0x76757e, 0, .34, 1.38, -.6], ...[-1, 1].flatMap(e => [[sph(.34, 10, 8), 0x76757e, e * .46, 1.28, .68, 0, e * .5, 0, [.9, 1.1, .16]], [cyl(.02, .06, .55, 7), 0xf5ecd6, e * .22, .92, 1.3, 1.95], [sph(.045, 7, 5), BLACK, e * .27, 1.36, 1.05]]), [box(.5, .34, .05), 'A', 0, 1.5, 1.08, -.35], [sph(.07, 8, 6), 'C', 0, 1.46, 1.14], [box(1.06, .08, .78), 'A', 0, 1.6, -.05], ...[-1, 1].flatMap(e => [[box(.05, .62, .78), 'A', e * .53, 1.28, -.05], [box(.06, .08, .8), 'C', e * .54, 1.0, -.05], [box(.06, .06, .8), 'B', e * .54, 1.2, -.05]])] }, t),
+  scorpion: t => scorpion(t),
+  falcons: t => bird({ c: 0x7d5c3e, c2: 0xefe2c6, tip: 0x43301f, hc: 0x6a4a30, k: .52, tail: .5, chest: 1 }, t),
+  dragon: t => dragon({ c: 0xa8281c, c2: 0xe89a3a, wing: 0xd9601f, k: 1.12 }, t),
+  seadrake: t => dragon({ c: 0x1c6f8f, c2: 0x9fe3dc, wing: 0x3fb7bd, eye: 0xfff07a, horn: 0xf08c5a, fin: 0xf08c5a, k: 1.02 }, t),
+  tariq: t => human({ skin: 1, head: 'helm', metal: 0x9aa4ad, plume: 0x2f8a4f, body: 'armor', robe: 0x2f6b43, robe2: WHITE, w: 'sword', wb: 1.25, shield: 0x2f6b43, beard: true, cape: WHITE, bulk: 1.14 }, t, 1.16),
+  baybars: t => quad(horse(0xd8d2c6, 0xf3ead8, { skin: 3, head: 'turban', hc: 0xe9b23a, hc2: 0x8c1f28, jewel: 0x2f7fd0, body: 'armor', metal: 0x8d6a2c, robe: 0x8c1f28, w: 'mace', wa: .4, shield: 0xe9b23a, beard: 0x7a4a22, cape: 0xe9b23a }, { k: 1.12 }), t),
+  majid: t => human({ skin: 1, head: 'turban', hc: 0x2f7f95, hc2: WHITE, tail: 1, long: 1, dress: 1, robe: 0xe8dcc0, robe2: 0x2f7f95, sash: 1, w: 'trident', beard: 0xb9b0a4, longb: .24, brow: 0x8d8478, soft: 1, khanjar: 1, cape: 0x1c5468 }, t, 1.13),
+  abuzayd: t => human({ skin: 2, head: 'shemagh', hc: 0x2b2a33, body: 'armor', metal: 0x54525c, robe: 0x2b2a33, robe2: 0xd9a441, w: 'sword', w2: 'dagger', wb: 1.2, beard: true, cape: 0xd9a441, bulk: 1.12 }, t, 1.15),
+  jazia: t => human({ skin: 1, head: 'veil', hc: 0xc9572c, hc2: GOLD, gem: 0xffe08a, dress: 1, robe: 0xb8431f, robe2: GOLD, w2: 'bow', quiver: 1, soft: 1, lip: 0xa8342a, belt: GOLD, cape: 0x7a2412 }, t, 1.12),
+  shehrazad: t => human({ skin: 0, head: 'crown', long: 1, hair: 0x17101c, dress: 1, robe: 0x3a3f9a, robe2: 0xf0c85a, w: 'staff', soft: 1, lip: 0xb3324a, belt: GOLD, cape: 0x23266a, sash: 1 }, t, 1.12),
+  shammar: t => human({ skin: 2, head: 'crown', body: 'armor', metal: 0xb5723a, robe: 0x5a3a7a, robe2: GOLD, w: 'mace', wb: 1.1, shield: 0xb5723a, tower: 1, beard: true, longb: .3, cape: 0x3c2356, bulk: 1.28 }, t, 1.18),
+  julnar: t => dragon({ c: 0x2f8f86, c2: 0xc8f2e2, wing: 0x7ad9c6, horn: 0xf4b6a0, fin: 0xf4b6a0, eye: 0xffe07a, k: 1.12, rider: { skin: 3, head: 'crown', long: 1, hair: 0x7a2f1c, robe: 0xf08c7a, robe2: WHITE, w: 'trident', wa: .5, soft: 1, lip: 0xc04a5a, cape: 0xf4b6a0, belt: GOLD } }, t),
   rukh: t => bird({ c: 0x6b4a35, c2: 0xe8d7b5, tip: 0x3c2a22, crest: 0xb0452b, chest: 1, k: 1.15, tail: .7 }, t),
   // الأبطال
   malik: t => human({ skin: 1, head: 'turban', hc: 0xb4562d, hc2: GOLD, jewel: 0x1fb59b, body: 'armor', metal: 0xb98a3e, robe: 'A', w: 'sword', wb: 1.2, shield: 'B', beard: true, cape: 'A', khanjar: 1, bulk: 1.15 }, t, 1.16),
@@ -166,11 +203,11 @@ const D = {
   marid: t => human({ skinc: 0x3f73c9, head: 'horns', horn: GOLD, top: 1, hair: 0x101a3a, eye: 0xffe07a, brow: 0x14235a, beard: 0x101a3a, longb: .3, body: 'bare', robe: 0x5a2a8a, robe2: GOLD, bulk: 1.55, fang: 1 }, t, 1.5),
   anqa: t => bird({ c: 0xe2571d, c2: 0xffc23d, tip: 0xc4271b, crest: 0xffdf6b, hc: 0xff8a2a, k: 1.1, tail: 1.1, tup: .1 }, t),
 };
-export const isBird = k => k === 'rukh' || k === 'anqa';
+const FL = new Set(['rukh', 'anqa', 'falcons', 'dragon', 'seadrake', 'julnar']); export const isBird = k => FL.has(k);
 export const FLYH = 2.3;
-export const HEIGHT = { horse: 2.3, camel: 2.8, antar: 2.6, ghoul: 2.6, marid: 2.7, daryah: 2.7, rukh: 3.4, anqa: 3.4, shield: 1.95, saluqi: .95, himara: 1.8, manj: 1.8, nasnas: 1.4 };
+export const HEIGHT = { horse: 2.3, camel: 2.8, antar: 2.6, ghoul: 2.6, marid: 2.7, daryah: 2.7, rukh: 3.4, anqa: 3.4, shield: 1.95, saluqi: .95, himara: 1.8, manj: 1.8, nasnas: 1.4, dragon: 3.7, seadrake: 3.6, julnar: 3.9, elephant: 3.1, lion: 1.7, leopard: 1.3, oryx: 2.1, scorpion: 1.7, falcons: 2.8, baybars: 2.6 };
 const store = {};
-export function parts(k, team) { const id = k + team; return store[id] || (store[id] = D[k](team)); }
+export function parts(k, team, lq = 0) { const id = k + team + lq; if (store[id]) return store[id]; LQ = lq; try { return store[id] = D[k](team); } finally { LQ = 0; } }
 
 // مصفوفة كل جزء حسب الحركة. st: {walk طور المشي، mv سرعة 0..1، atk 0..1، t الوقت}
 const e1 = new T.Euler(), q1 = new T.Quaternion(), m1 = new T.Matrix4(), one = new T.Vector3(1, 1, 1), p1 = new T.Vector3();
@@ -179,14 +216,14 @@ export function pose(k, name, p, st, out) {
   switch (name) {
     case 'body': y = Math.abs(s) * .05 * mv + br * .008; rx = mv * .1 + (a > .3 && a < .8 ? .16 : 0); if (isBird(k)) { y = Math.sin(st.t * 5 + (st.ph || 0)) * .12; rx = a > 0 ? -.35 * Math.sin(a * 3.14) : 0; } break;
     case 'legL': rx = s * .85 * mv; break; case 'legR': rx = -s * .85 * mv; break;
-    case 'armR': rx = sw || (-s * .6 * mv - .1 + br * .04); if (k === 'horse' && a > 0) { rx = -.4 * Math.sin(a * 3.14); z = .4 * Math.sin(a * 3.14); } if (k === 'spear' || k === 'yazan') { rx = a > 0 ? -.9 * Math.sin(a * 3.14) : rx * .5; z = a > 0 ? .3 * Math.sin(a * 3.14) : 0; } y = Math.abs(s) * .05 * mv; break;
-    case 'armL': rx = s * .5 * mv - .1 - br * .04; if (['archer', 'camel', 'zenobia'].includes(k)) rx = -1.15 + (a > 0 ? -.25 * Math.sin(a * 3.14) : 0); if (['ayyar', 'zeer', 'duways', 'naft', 'marid', 'ghoul'].includes(k)) rx = a > 0 ? sw * .8 : rx; if (k === 'falcon') rx = -.95 + (a > 0 ? -.9 * Math.sin(a * 3.14) : 0); if (['shield', 'sword', 'malik', 'saladin'].includes(k)) rx = -.35; y = Math.abs(s) * .05 * mv; break;
+    case 'armR': rx = sw || (-s * .6 * mv - .1 + br * .04); if ((k === 'horse' || k === 'elephant') && a > 0) { rx = -.4 * Math.sin(a * 3.14); z = .4 * Math.sin(a * 3.14); } if (k === 'spear' || k === 'yazan' || k === 'majid') { rx = a > 0 ? -.9 * Math.sin(a * 3.14) : rx * .5; z = a > 0 ? .3 * Math.sin(a * 3.14) : 0; } y = Math.abs(s) * .05 * mv; break;
+    case 'armL': rx = s * .5 * mv - .1 - br * .04; if (['archer', 'camel', 'zenobia', 'jazia'].includes(k)) rx = -1.15 + (a > 0 ? -.25 * Math.sin(a * 3.14) : 0); if (['ayyar', 'zeer', 'duways', 'naft', 'marid', 'ghoul'].includes(k)) rx = a > 0 ? sw * .8 : rx; if (k === 'falcon') rx = -.95 + (a > 0 ? -.9 * Math.sin(a * 3.14) : 0); if (['shield', 'sword', 'malik', 'saladin'].includes(k)) rx = -.35; y = Math.abs(s) * .05 * mv; break;
     case 'q0': case 'q3': rx = s * .75 * mv; break; case 'q1': case 'q2': rx = -s * .75 * mv; break;
     case 'tail': rx = .25 + mv * .5 + br * .12; rz = br * .15; break;
     case 'wingL': rz = Math.sin(st.t * 7 + (st.ph || 0)) * .55 - .1; break; case 'wingR': rz = -Math.sin(st.t * 7 + (st.ph || 0)) * .55 + .1; break;
-    case 'arm': rx = a > 0 ? (a < .3 ? a / .3 * 1.35 : 1.35 * (1 - (a - .3) / .7)) + .25 : .25; break;
+    case 'arm': if (k === 'scorpion') { rx = a > 0 ? Math.sin(a * 3.14) * .95 : br * .08; break; } rx = a > 0 ? (a < .3 ? a / .3 * 1.35 : 1.35 * (1 - (a - .3) / .7)) + .25 : .25; break;
   }
-  if (k === 'himara' && a > 0 && (name === 'q2' || name === 'q3')) rx = 1.3 * Math.sin(a * 3.14);
+  if ((k === 'lion' || k === 'leopard' || k === 'elephant') && a > 0 && (name === 'q0' || name === 'q1')) rx = -1.1 * Math.sin(a * 3.14); if ((k === 'oryx' || k === 'lion' || k === 'leopard') && name === 'body' && a > 0) rx = -.28 * Math.sin(a * 3.14); if (k === 'himara' && a > 0 && (name === 'q2' || name === 'q3')) rx = 1.3 * Math.sin(a * 3.14);
   q1.setFromEuler(e1.set(rx, ry, rz)); out.compose(p1.set(p[0], p[1] + y, p[2] + z), q1, one); return out;
 }
 // مجسم منفرد للعرض (الشاشة الرئيسية والصور)
@@ -221,6 +258,7 @@ export function buildMesh(k, team) {
   if (k === 'bcannon') { m.add(cyl(.78, .86, .3, 14), MUD2, 0, .15, 0); m.add(tor(.8, .06), 'A', 0, .28, 0, 1.5708); m.add(cyl(.17, .25, 1.2, 14), 0xb8772e, 0, .78, .18, 1.35); m.add(tor(.18, .045), 0xe0a64a, 0, .92, .74, -.2); m.add(tor(.24, .04), 0xe0a64a, 0, .72, -.1, -.2); m.add(sph(.24, 10, 8), 0xb8772e, 0, .64, -.42); for (const e of [-1, 1]) { m.add(box(.1, .4, .8), WOOD, e * .3, .45, 0); m.add(cyl(.24, .24, .08, 12), LEATH, e * .4, .4, .1, 0, 0, 1.5708); } for (const p of [[.55, -.5], [.68, -.36], [.6, -.42]]) m.add(sph(.12, 8, 6), DARK, p[0], .4, p[1]); }
   if (k === 'bwall') { m.add(box(2.1, 1.0, .5), MUD, 0, .5, 0); m.add(box(2.2, .12, .6), MUD2, 0, .1, 0); m.add(box(2.16, .1, .56), 'A', 0, .92, 0); for (let i = 0; i < 6; i++) { m.add(box(.24, .22, .4), MUDL, -.9 + i * .36, 1.1, 0); m.add(box(.13, .14, .4), MUDL, -.9 + i * .36, 1.27, 0); } for (const e of [-1, 0, 1]) m.add(cyl(.12, .12, .54, 3), MUD2, e * .6, .55, 0, 1.5708); }
   if (k === 'bsand') { m.add(cyl(1.6, 1.65, .05, 24), 0xb98242, 0, .03, 0); m.add(tor(1.3, .07), 0xd7a261, 0, .05, 0, 1.5708); m.add(tor(.85, .07), 0xd7a261, 0, .05, 0, 1.5708); m.add(tor(.42, .07), 0xcf9550, 0, .05, 0, 1.5708); m.add(cyl(.2, .25, .06, 10), 0x7d5226, 0, .05, 0); }
+  if (k[0] === '_') { const c = { rock: 0x9a8d79, oil: 0xff7a1f, scorp: 0x8bbf2f, luban: 0xf4e6c4, thunder: 0x74c8ff, sand: 0xe0ad63 }[k.slice(1)]; m.add(cyl(.72, .8, .2, 14), MUD2, 0, .1, 0); m.add(tor(.73, .055), 'A', 0, .2, 0, 1.5708); for (const e of [-1, 1]) { m.add(box(.1, .62, .34), WOOD, e * .36, .5, 0); m.add(sph(.08, 8, 6), GOLD, e * .36, .84, 0); } m.add(lathe([[.0, 0], [.2, .02], [.33, .16], [.36, .36], [.3, .58], [.27, .62], [.34, .7], [.28, .7], [.2, .5], [0, .42]]), 0x8a4f2a, 0, .3, 0); m.add(tor(.36, .03), 'C', 0, .62, 0, 1.5708); m.add(sph(.27, 10, 8), c, 0, 1.02, 0); m.add(sph(.14, 8, 6), c, .2, 1.0, .1); m.add(sph(.13, 8, 6), c, -.17, 1.01, .13); }
   return m.geo(.25, 1);
 }
 export function palm(seed = 1) {

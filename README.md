@@ -17,7 +17,8 @@
 | `js/scene.js`، `js/models.js` | الساحات والمجسمات، مبنية بالكود |
 | `js/audio.js` | الموسيقى والأصوات، مولّدة بالكود |
 | `js/main.js`، `js/save.js` | الواجهة والحفظ |
-| `tools/balance.mjs`، `tools/units.mjs` | فحص التوازن: `node tools/balance.mjs` |
+| `tools/balance.mjs` | فحص صعوبة الحملة والساحة والمباشر |
+| `tools/units.mjs` | يحسب معاملات `TUNE` في `js/data.js` حتى تتساوى قيمة كل وحدة وبطل مقابل الثمن. شغّله بعد إضافة أي وحدة |
 | `tools/art.html` | يرسم صور البطاقات من المجسمات |
 
 ممنوع استخدام `Math.random` أو `Math.sin` أو `Math.pow` داخل `js/sim.js`، لأن نتيجتها قد تختلف بين الأجهزة فتنكسر المعركة المباشرة. وعند تغيير أي رقم توازن أو قاعدة قتال ارفع `VER` في `js/net.js`.

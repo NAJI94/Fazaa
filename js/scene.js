@@ -1,7 +1,7 @@
 // الساحة: الأرض والوادي والقلاع والإضاءة والمؤثرات
 import * as T from '../vendor/three.module.min.js';
 import { mat, parts, pose, isBird, FLYH, HEIGHT, tower, keep, buildMesh, palm, rock, well, Mix, sph, cyl, box, tor } from './models.js';
-import { W, H, BRIDGES, BHALF } from './data.js';
+import { W, H, BRIDGES, BHALF, HEROES } from './data.js';
 
 export const LOOK = {
   desert: { g: ['#e2ae68', '#c98f4c', '#f0c889'], sky: 0xf3c894, fog: [44, 95], sun: 0xffe3b0, si: 3.1, hs: 0xffe9cf, hg: 0xb0673a, hi: 1.55, water: [0x1fa7a0, 0x8be6d0], pos: [-9, 17, 7], palms: 7, side: 0xdba663 },
@@ -36,7 +36,7 @@ function column(b) { const m = new Mix(0); m.add(cyl(.42, .5, .25, 10), 0xe0b98c
 function tent(c) { const m = new Mix(0); m.add(cyl(.05, 1.6, 1.5, 4), c, 0, .75, 0, 0, .785, 0, [1.25, 1, .85]); for (let i = 0; i < 3; i++) m.add(cyl(1.05 - i * .42 + .08, 1.13 - i * .42 + .1, .09, 4), i % 2 ? 0xf3ead8 : 0xb3202c, 0, .5 + i * .37, 0, 0, .785, 0, [1.27, 1, .87]); return m.geo(.3, .8); }
 function bridge(w, L) { const m = new Mix(0), c = 0xc9a06a, c2 = 0xa67c4b; for (let i = 0; i < 9; i++) m.add(box(w * 2, .16, .33), i % 2 ? c : 0xd8b27c, 0, .06 + Math.sin(i / 8 * 3.14) * .1, -1.36 + i * .34); for (const e of [-1, 1]) { for (let i = 0; i < 6; i++) { m.add(box(.22, .34, .34), i % 2 ? c2 : c, e * (w - .02), .26 + Math.sin((i + .5) / 6 * 3.14) * .1, -1.35 + i * .54); } for (const z of [-1.55, 1.55]) { m.add(cyl(.17, .21, .62, 8), 0xeccb98, e * (w - .02), .3, z); m.add(sph(.15, 8, 6), 0x12a39b, e * (w - .02), .66, z); } } return m.geo(.2, .3); }
 
-const CAPN = 90; const M4 = new T.Matrix4(), M5 = new T.Matrix4(), Qn = new T.Quaternion(), V = new T.Vector3(), S1 = new T.Vector3(), Cc = new T.Color(), UP = new T.Vector3(0, 1, 0);
+const CAPN = 120; const M4 = new T.Matrix4(), M5 = new T.Matrix4(), Qn = new T.Quaternion(), V = new T.Vector3(), S1 = new T.Vector3(), Cc = new T.Color(), UP = new T.Vector3(0, 1, 0);
 
 export class Stage {
   constructor(canvas) {
@@ -69,13 +69,13 @@ export class Stage {
     this.bG = new T.Group(); g.add(this.bG); this.fxInit(g); this.size();
   }
   fxInit(g) {
-    const N = 420; this.fxN = N; const geo = new T.PlaneGeometry(1, 1), tx = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 2, 32, 32, 31); q.addColorStop(0, '#fff'); q.addColorStop(.45, 'rgba(255,255,255,.75)'); q.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
+    const N = 520; this.fxN = N; const geo = new T.PlaneGeometry(1, 1), tx = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 2, 32, 32, 31); q.addColorStop(0, '#fff'); q.addColorStop(.45, 'rgba(255,255,255,.75)'); q.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
     this.fxm = new T.InstancedMesh(geo, new T.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false }), N); this.fxm.frustumCulled = false; this.fxm.renderOrder = 5; g.add(this.fxm); this.pt = []; const a = new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, blending: T.AdditiveBlending }), N); a.frustumCulled = false; a.renderOrder = 6; g.add(a); this.fxa = a; Cc.set(0xffffff); for (let i = 0; i < N; i++) { this.fxm.setColorAt(i, Cc); a.setColorAt(i, Cc); } this.fxm.count = a.count = 0;
     this.rings = []; const mk = (k, geo, n) => { const m = new T.InstancedMesh(geo, mat, n); m.frustumCulled = false; m.castShadow = true; m.count = 0; g.add(m); return m; };
     const ar = new Mix(0); ar.add(cyl(.02, .02, .7, 5), 0x6d4322, 0, 0, 0, 1.5708); ar.add(cyl(0, .05, .14, 4), 0xd9dfe4, 0, 0, .42, 1.5708); for (const q of [0, 1.57]) ar.add(box(.13, .012, .16), 0xf3ead8, 0, 0, -.3, 0, 0, q);
     const fl = new Mix(0); fl.add(sph(.13, 8, 6), 0x8b6a48, 0, 0, 0, 0, 0, 0, [.8, .8, 1.5]); for (const e of [-1, 1]) fl.add(box(.55, .03, .22), 0x6d5038, e * .32, .03, -.03, 0, e * .35, e * .2); fl.add(cyl(0, .03, .09, 5), 0xe8ad35, 0, 0, .24, 1.57);
-    const bl = new Mix(0); bl.add(sph(.17, 10, 8), 0x2f333b); const rk = new Mix(0); rk.add(new T.IcosahedronGeometry(.25, 0), 0x958a78); const lt = new Mix(0); lt.add(sph(.13, 8, 6), 0xbdf4ff); const fr = new Mix(0); fr.add(sph(.15, 8, 6), 0xff9a2e);
-    this.pm = { arrow: mk('a', ar.geo(), 60), falcon: mk('f', fl.geo(), 20), ball: mk('b', bl.geo(), 20), rock: mk('r', rk.geo(), 20), light: mk('l', lt.geo(), 20), fire: mk('x', fr.geo(), 20) };
+    const bl = new Mix(0); bl.add(sph(.17, 10, 8), 0x2f333b); const rk = new Mix(0); rk.add(new T.IcosahedronGeometry(.25, 0), 0x958a78); const ic = new Mix(0); ic.add(sph(.15, 8, 6), 0x9fe8ff, 0, 0, 0, 0, 0, 0, [.8, .8, 1.6]); const sh = new Mix(0); sh.add(sph(.3, 10, 8), 0x8a4f2a); sh.add(sph(.2, 8, 6), 0xffb52e, 0, .16, 0); sh.add(tor(.28, .04), 0xf6e3b4, 0, 0, 0, 1.57); const lt = new Mix(0); lt.add(sph(.13, 8, 6), 0xbdf4ff); const fr = new Mix(0); fr.add(sph(.15, 8, 6), 0xff9a2e);
+    this.pm = { arrow: mk('a', ar.geo(), 140), falcon: mk('f', fl.geo(), 20), ball: mk('b', bl.geo(), 20), rock: mk('r', rk.geo(), 20), light: mk('l', lt.geo(), 20), fire: mk('x', fr.geo(), 30), ice: mk('i', ic.geo(), 30), shell: mk('s', sh.geo(), 8) };
     this.inst = {}; this.flags = [];
   }
   // ---- الكاميرا: تُضبط لتظهر الساحة كاملة بين شريط الأعلى والبطاقات ----
@@ -89,7 +89,7 @@ export class Stage {
   ray(px, py) { const r = new T.Raycaster(); r.setFromCamera(new T.Vector2(px / this.w * 2 - 1, 1 - py / this.h * 2), this.cam); const o = r.ray.origin, d = r.ray.direction, k = -o.y / d.y; return { x: o.x + d.x * k + 9, y: 16 - (o.z + d.z * k) }; }
   proj(x, y, z) { V.set(x, y, z).project(this.cam); return [(V.x + 1) / 2 * this.w, (1 - V.y) / 2 * this.h]; }
   // ---- جنود ----
-  slot(k, team) { const id = k + team; let s = this.inst[id]; if (!s) { const P = parts(k, team); s = this.inst[id] = { P, m: {}, n: 0 }; for (const n in P) { const im = new T.InstancedMesh(P[n].g, mat, CAPN); im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; Cc.set(0xffffff); for (let i = 0; i < CAPN; i++) im.setColorAt(i, Cc); im.count = 0; this.root.add(im); s.m[n] = im; } } return s; }
+  slot(k, team) { const id = k + team; let s = this.inst[id]; if (!s) { const P = parts(k, team, HEROES[k] ? 0 : 1); s = this.inst[id] = { P, m: {}, n: 0 }; for (const n in P) { const im = new T.InstancedMesh(P[n].g, mat, CAPN); im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; Cc.set(0xffffff); for (let i = 0; i < CAPN; i++) im.setColorAt(i, Cc); im.count = 0; this.root.add(im); s.m[n] = im; } } return s; }
   begin() { for (const k in this.inst) this.inst[k].n = 0; for (const k in this.pm) this.pm[k].count = 0; }
   unit(k, team, x, y, z, ry, st, scale, tint) { const s = this.slot(k, team); if (s.n >= CAPN) return; const i = s.n++; M5.compose(V.set(x, y, z), Qn.setFromAxisAngle(UP, ry), S1.setScalar(scale)); for (const n in s.m) { pose(k, n, s.P[n].p, st, M4); M4.premultiply(M5); s.m[n].setMatrixAt(i, M4); s.m[n].setColorAt(i, tint); } }
   shot(k, x, y, z, dx, dy, dz) { const m = this.pm[k]; if (!m || m.count >= m.instanceMatrix.count) return; V.set(x, y, z); S1.set(dx, dy, dz).normalize(); Qn.setFromUnitVectors(ZZ, S1); M4.compose(V, Qn, S1.setScalar(k === 'falcon' ? 1.5 : 1.25)); m.setMatrixAt(m.count++, M4); }
