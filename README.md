@@ -6,6 +6,17 @@
 - على GitHub: ‏Settings ثم Pages ثم اختر الفرع `main` والمجلد `/ (root)`.
 - على جهازك: `python3 -m http.server` ثم افتح `http://localhost:8000`.
 
+## ربط اللاعبين (التصنيفات والعشائر وخصوم القائمة)
+اللعبة تعمل بدون هذه الخطوة، لكن الأقسام التي تجمع لاعبين تبقى مغلقة. القتال المباشر لا يحتاجها.
+1. افتح `console.firebase.google.com` وأنشئ مشروعًا على الخطة المجانية Spark.
+2. ‏Authentication ثم Sign-in method: فعّل Anonymous.
+3. ‏Authentication ثم Settings ثم Authorized domains: أضف نطاق موقعك، مثل `naji94.github.io`.
+4. ‏Firestore Database: أنشئ قاعدة بوضع Production.
+5. تبويب Rules: الصق محتوى `firestore.rules` ثم Publish.
+6. إعدادات المشروع ثم Web app: انسخ `apiKey` و`authDomain` و`projectId` و`appId` إلى `js/config.js`. هذه القيم ليست سرية.
+
+النتائج يرسلها جهاز اللاعب، والقواعد تمنع تعديل بيانات غيره وتضع سقفًا للأرقام، لكنها لا تمنع الغش كليًا.
+
 ## الملفات
 | الملف | عمله |
 |---|---|
@@ -15,9 +26,13 @@
 | `js/net.js` | القتال المباشر من جهاز إلى جهاز (WebRTC) |
 | `js/battle.js` | شاشة القتال |
 | `js/scene.js`، `js/models.js` | الساحات والمجسمات، مبنية بالكود |
+| `js/social.js` | الساحة والتذاكر والعملاق اليومي والتصنيفات والعشيرة والملف |
+| `js/cloud.js`، `js/config.js` | الاتصال بقاعدة البيانات وإعداداتها |
+| `firestore.rules` | قواعد حماية قاعدة البيانات |
 | `js/audio.js` | الموسيقى والأصوات، مولّدة بالكود |
 | `js/main.js`، `js/save.js` | الواجهة والحفظ |
 | `tools/balance.mjs` | فحص صعوبة الحملة والساحة والمباشر |
+| `tools/giants.mjs` | يقيس الضرر المتوقع على كل عملاق |
 | `tools/units.mjs` | يحسب معاملات `TUNE` في `js/data.js` حتى تتساوى قيمة كل وحدة وبطل مقابل الثمن. شغّله بعد إضافة أي وحدة |
 | `tools/art.html` | يرسم صور البطاقات من المجسمات |
 
@@ -26,4 +41,4 @@
 ممنوع استخدام `Math.random` أو `Math.sin` أو `Math.pow` داخل `js/sim.js`، لأن نتيجتها قد تختلف بين الأجهزة فتنكسر المعركة المباشرة. وعند تغيير أي رقم توازن أو قاعدة قتال ارفع `VER` في `js/net.js`.
 
 ## الرخص
-three.js وPeerJS برخصة MIT. خط Rakkas وخط Alexandria برخصة SIL OFL 1.1. المجسمات والصور والأصوات من صنع هذا المشروع.
+three.js وPeerJS برخصة MIT، وFirebase برخصة Apache 2.0. خط Rakkas وخط Alexandria برخصة SIL OFL 1.1. المجسمات والصور والأصوات من صنع هذا المشروع.

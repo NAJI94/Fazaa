@@ -1,0 +1,55 @@
+rules_version = '2';
+// قواعد لعبة فزعة. الصقها في Firebase Console ثم Firestore ثم Rules ثم Publish
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function me() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function d() { return request.resource.data; }
+    function txt(v, n) { return v is string && v.size() <= n; }
+    function num(v, m) { return v is int && v >= 0 && v <= m; }
+    function mem(t) { return get(/databases/$(database)/documents/clans/$(t)/m/$(uid())).data; }
+    function inClan(t) { return exists(/databases/$(database)/documents/clans/$(t)/m/$(uid())) && mem(t).role != 'wait'; }
+    function leads(t) { return get(/databases/$(database)/documents/clans/$(t)).data.leader == uid(); }
+
+    match /players/{id} {
+      allow read: if me();
+      allow write: if me() && uid() == id && d().keys().hasOnly(['name','av','tag','live','arena','camp','rank','pw','def','at'])
+        && txt(d().name, 14) && txt(d().av, 12) && txt(d().tag, 3) && txt(d().def, 5000)
+        && num(d().live, 100000) && num(d().arena, 100000) && num(d().camp, 99) && num(d().rank, 99) && num(d().pw, 2000000);
+    }
+    match /giant/{day}/s/{id} {
+      allow read: if me();
+      allow create, update: if me() && uid() == id && d().keys().hasOnly(['name','av','tag','score','at'])
+        && txt(d().name, 14) && txt(d().av, 12) && txt(d().tag, 3) && num(d().score, 20000000)
+        && (resource == null || d().score > resource.data.score);
+    }
+    match /raids/{to}/in/{id} {
+      allow read, delete: if me() && uid() == to;
+      allow create: if me() && uid() != to && d().from == uid() && txt(d().name, 14) && txt(d().tag, 3) && txt(d().av, 12)
+        && d().win is bool && num(d().forts, 3) && d().size() <= 7;
+    }
+    match /clanweek/{w}/s/{t} {
+      allow read: if me();
+      allow create: if me() && inClan(t) && txt(d().name, 18) && num(d().pts, 100);
+      allow update: if me() && inClan(t) && d().pts is int && d().pts >= resource.data.pts && d().pts <= resource.data.pts + 100 && txt(d().name, 18);
+    }
+    match /clans/{t} {
+      allow read: if me();
+      allow create: if me() && t.matches('[A-Zء-ي]{3}') && d().tag == t && d().leader == uid() && txt(d().name, 18) && txt(d().desc, 90) && d().n == 1 && d().don == 0;
+      allow update: if me() && txt(d().name, 18) && txt(d().desc, 90) && d().tag == t
+        && (resource.data.leader == uid()
+          || (exists(/databases/$(database)/documents/clans/$(t)/m/$(uid())) && d().diff(resource.data).affectedKeys().hasOnly(['n','don'])
+              && d().n is int && d().n >= 1 && d().n <= 60 && d().don is int && d().don >= resource.data.don && d().don <= resource.data.don + 5000));
+      allow delete: if me() && resource.data.leader == uid();
+      match /m/{id} {
+        allow read: if me();
+        allow create: if me() && uid() == id && txt(d().name, 14) && txt(d().av, 12)
+          && (d().role == 'wait' || (d().role == 'member' && get(/databases/$(database)/documents/clans/$(t)).data.open == true)
+              || (d().role == 'leader' && leads(t)));
+        allow update: if me() && ((uid() == id && d().role == resource.data.role) || leads(t)
+          || (inClan(t) && d().diff(resource.data).affectedKeys().hasOnly(['req']) && resource.data.req != null && d().req.got == resource.data.req.got + 1 && d().req.got <= 5));
+        allow delete: if me() && (uid() == id || leads(t));
+      }
+    }
+  }
+}

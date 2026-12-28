@@ -145,8 +145,8 @@ function dragon(b, team) { // تنين بجناحين جلديين وذيل طو
     R[e < 0 ? 'wingL' : 'wingR'] = { g: w.geo(), p: [e * .14, .16, .06] }; }
   for (const n in R) { R[n].g.scale(k, k, k); R[n].p = R[n].p.map(a => a * k); } return R;
 }
-function scorpion(team) {
-  const R = {}, m = new Mix(team), c = 0x8a5a24, c2 = 0x5c3513, y = .3; m.add(sph(.36, 12, 9), c, 0, y, .12, 0, 0, 0, [1, .55, 1.15]); for (let i = 0; i < 4; i++) m.add(sph(.32 - i * .045, 10, 7), i % 2 ? c2 : c, 0, y + .02, -.18 - i * .17, 0, 0, 0, [1, .55, .6]); m.add(box(.44, .03, .2), 'A', 0, y + .2, .1); m.add(sph(.06, 8, 6), 'C', 0, y + .23, .1); for (const e of [-1, 1]) { m.add(sph(.05, 7, 5), BLACK, e * .1, y + .13, .47); m.add(cap(.06, .26), c2, e * .38, y, .5, 1.2, 0, -e * .7); m.add(cap(.06, .2), c2, e * .5, y + .02, .74, 1.3, 0, e * .3); m.add(sph(.16, 9, 7), c, e * .46, y + .04, .98, 0, 0, 0, [.8, .6, 1.2]); m.add(cyl(0, .07, .3, 5), c2, e * .39, y + .04, 1.2, 1.5, 0, e * .15); m.add(cyl(0, .06, .26, 5), c2, e * .54, y + .04, 1.17, 1.5, 0, -e * .15); }
+function scorpion(team, c = 0x8a5a24, c2 = 0x5c3513) {
+  const R = {}, m = new Mix(team), y = .3; m.add(sph(.36, 12, 9), c, 0, y, .12, 0, 0, 0, [1, .55, 1.15]); for (let i = 0; i < 4; i++) m.add(sph(.32 - i * .045, 10, 7), i % 2 ? c2 : c, 0, y + .02, -.18 - i * .17, 0, 0, 0, [1, .55, .6]); m.add(box(.44, .03, .2), 'A', 0, y + .2, .1); m.add(sph(.06, 8, 6), 'C', 0, y + .23, .1); for (const e of [-1, 1]) { m.add(sph(.05, 7, 5), BLACK, e * .1, y + .13, .47); m.add(cap(.06, .26), c2, e * .38, y, .5, 1.2, 0, -e * .7); m.add(cap(.06, .2), c2, e * .5, y + .02, .74, 1.3, 0, e * .3); m.add(sph(.16, 9, 7), c, e * .46, y + .04, .98, 0, 0, 0, [.8, .6, 1.2]); m.add(cyl(0, .07, .3, 5), c2, e * .39, y + .04, 1.2, 1.5, 0, e * .15); m.add(cyl(0, .06, .26, 5), c2, e * .54, y + .04, 1.17, 1.5, 0, -e * .15); }
   R.body = { g: m.geo(.2, .4), p: [0, 0, 0] }; const t = new Mix(team), P = [[0, 0], [.2, -.2], [.46, -.28], [.72, -.2], [.9, -.02]]; P.forEach((q, i) => t.add(sph(.15 - i * .012, 9, 7), i % 2 ? c2 : c, 0, q[0], q[1], 0, 0, 0, [.9, 1.1, 1])); t.add(sph(.13, 9, 7), c2, 0, .98, .16); t.add(cyl(0, .06, .3, 6), BLACK, 0, .92, .34, 1.9); R.arm = { g: t.geo(), p: [0, y + .05, -.74] };
   let i = 0; for (const z of [.22, -.16]) for (const e of [-1, 1]) { const l = new Mix(team); for (const d of [-.1, .1]) { l.add(cap(.035, .26), c2, e * .16, .04, d, 0, 0, -e * 1.1); l.add(cap(.028, .26), c2, e * .36, -.09, d * 1.4, 0, 0, e * .5); } R['q' + i++] = { g: l.geo(), p: [e * .26, y, z] }; } for (const n in R) { R[n].g.scale(1.15, 1.15, 1.15); R[n].p = R[n].p.map(a => a * 1.15); } return R;
 }
@@ -189,6 +189,14 @@ const D = {
   shammar: t => human({ skin: 2, head: 'crown', body: 'armor', metal: 0xb5723a, robe: 0x5a3a7a, robe2: GOLD, w: 'mace', wb: 1.1, shield: 0xb5723a, tower: 1, beard: true, longb: .3, cape: 0x3c2356, bulk: 1.28 }, t, 1.18),
   julnar: t => dragon({ c: 0x2f8f86, c2: 0xc8f2e2, wing: 0x7ad9c6, horn: 0xf4b6a0, fin: 0xf4b6a0, eye: 0xffe07a, k: 1.12, rider: { skin: 3, head: 'crown', long: 1, hair: 0x7a2f1c, robe: 0xf08c7a, robe2: WHITE, w: 'trident', wa: .5, soft: 1, lip: 0xc04a5a, cape: 0xf4b6a0, belt: GOLD } }, t),
   rukh: t => bird({ c: 0x6b4a35, c2: 0xe8d7b5, tip: 0x3c2a22, crest: 0xb0452b, chest: 1, k: 1.15, tail: .7 }, t),
+  // عمالقة الأسبوع
+  g1: t => human({ skinc: 0xb07a45, head: 'horns', horn: 0x2b1a14, hair: 0x5a1f12, top: 1, eye: 0xffd23d, brow: 0x3b2015, body: 'bare', robe: 0x6b1f1a, robe2: GOLD, w: 'mace', wb: 1.5, bulk: 1.75, fang: 1, beard: 0x5a1f12, longb: .34, hk: .95 }, t, 1.5),
+  g2: t => human({ skinc: 0x2b6f9c, head: 'shell', eye: 0xff8a3d, brow: 0x123a57, body: 'bare', robe: 0x123a57, robe2: 0xf08c5a, w: 'trident', bulk: 1.6, cape: 0x1a4f70 }, t, 1.48),
+  g3: t => scorpion(t, 0x8c1f1a, 0x2a1214),
+  g4: t => bird({ c: 0x2f3550, c2: 0xb8c4e0, tip: 0xe9b23a, crest: 0xe9b23a, hc: 0x4a5478, chest: 1, k: 1.15, tail: .95 }, t),
+  g5: t => human({ skinc: 0x5f8f3a, head: 'horns', horn: GOLD, eye: 0xff3b2b, brow: 0x2f4a1c, body: 'bare', robe: 0x5a2a7a, robe2: GOLD, w: 'mace', wb: 1.5, half: 1, hk: 1.35, fang: 1, bulk: 1.5, beard: 0x2f4a1c }, t, 1.35),
+  g6: t => dragon({ c: 0x4a2a6b, c2: 0xc98be0, wing: 0x7a3f9c, horn: GOLD, fin: GOLD, eye: 0x7dff9a, k: 1.14 }, t),
+  g7: t => human({ skinc: 0x2f7fe0, head: 'horns', horn: 0xf3ead8, top: 1, hair: 0x9fe8ff, eye: 0xffffff, brow: 0x123a7a, beard: 0x9fe8ff, longb: .4, body: 'bare', robe: 0x123a7a, robe2: GOLD, bulk: 1.7, fang: 1, cape: 0x1c56a8 }, t, 1.52),
   // الأبطال
   malik: t => human({ skin: 1, head: 'turban', hc: 0xb4562d, hc2: GOLD, jewel: 0x1fb59b, body: 'armor', metal: 0xb98a3e, robe: 'A', w: 'sword', wb: 1.2, shield: 'B', beard: true, cape: 'A', khanjar: 1, bulk: 1.15 }, t, 1.16),
   zarqa: t => human({ skin: 3, head: 'veil', hc: 0x1b6fa8, hc2: 'A', gem: 0x8fe9ff, eye: 0x1c9ae0, dress: 1, robe: 0x2389b8, robe2: WHITE, w: 'staff', soft: 1, belt: GOLD, cape: 0x155a86 }, t, 1.12),
@@ -203,15 +211,16 @@ const D = {
   marid: t => human({ skinc: 0x3f73c9, head: 'horns', horn: GOLD, top: 1, hair: 0x101a3a, eye: 0xffe07a, brow: 0x14235a, beard: 0x101a3a, longb: .3, body: 'bare', robe: 0x5a2a8a, robe2: GOLD, bulk: 1.55, fang: 1 }, t, 1.5),
   anqa: t => bird({ c: 0xe2571d, c2: 0xffc23d, tip: 0xc4271b, crest: 0xffdf6b, hc: 0xff8a2a, k: 1.1, tail: 1.1, tup: .1 }, t),
 };
-const FL = new Set(['rukh', 'anqa', 'falcons', 'dragon', 'seadrake', 'julnar']); export const isBird = k => FL.has(k);
+const ALIAS = { g1: 'ghoul', g2: 'daryah', g3: 'scorpion', g4: 'rukh', g5: 'nasnas', g6: 'dragon', g7: 'marid' }; const FL = new Set(['g4', 'g6', 'rukh', 'anqa', 'falcons', 'dragon', 'seadrake', 'julnar']); export const isBird = k => FL.has(k);
 export const FLYH = 2.3;
-export const HEIGHT = { horse: 2.3, camel: 2.8, antar: 2.6, ghoul: 2.6, marid: 2.7, daryah: 2.7, rukh: 3.4, anqa: 3.4, shield: 1.95, saluqi: .95, himara: 1.8, manj: 1.8, nasnas: 1.4, dragon: 3.7, seadrake: 3.6, julnar: 3.9, elephant: 3.1, lion: 1.7, leopard: 1.3, oryx: 2.1, scorpion: 1.7, falcons: 2.8, baybars: 2.6 };
+export const HEIGHT = { g1: 2.9, g2: 2.8, g3: 1.9, g4: 3.4, g5: 2.4, g6: 3.7, g7: 2.9, horse: 2.3, camel: 2.8, antar: 2.6, ghoul: 2.6, marid: 2.7, daryah: 2.7, rukh: 3.4, anqa: 3.4, shield: 1.95, saluqi: .95, himara: 1.8, manj: 1.8, nasnas: 1.4, dragon: 3.7, seadrake: 3.6, julnar: 3.9, elephant: 3.1, lion: 1.7, leopard: 1.3, oryx: 2.1, scorpion: 1.7, falcons: 2.8, baybars: 2.6 };
 const store = {};
 export function parts(k, team, lq = 0) { const id = k + team + lq; if (store[id]) return store[id]; LQ = lq; try { return store[id] = D[k](team); } finally { LQ = 0; } }
 
 // مصفوفة كل جزء حسب الحركة. st: {walk طور المشي، mv سرعة 0..1، atk 0..1، t الوقت}
 const e1 = new T.Euler(), q1 = new T.Quaternion(), m1 = new T.Matrix4(), one = new T.Vector3(1, 1, 1), p1 = new T.Vector3();
 export function pose(k, name, p, st, out) {
+  k = ALIAS[k] || k;
   let rx = 0, ry = 0, rz = 0, y = 0, z = 0; const s = Math.sin(st.walk), mv = st.mv, a = st.atk, sw = a > 0 ? (a < .35 ? -a / .35 * 2.3 : -2.3 + (a - .35) / .65 * 2.9) * (a < .35 ? 1 : 1) : 0, br = Math.sin(st.t * 2.2 + (st.ph || 0));
   switch (name) {
     case 'body': y = Math.abs(s) * .05 * mv + br * .008; rx = mv * .1 + (a > .3 && a < .8 ? .16 : 0); if (isBird(k)) { y = Math.sin(st.t * 5 + (st.ph || 0)) * .12; rx = a > 0 ? -.35 * Math.sin(a * 3.14) : 0; } break;

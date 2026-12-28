@@ -1,6 +1,6 @@
 // محرّك القتال. حتمي تمامًا: نفس الإعداد ونفس الأوامر يعطيان نفس النتيجة على كل جهاز،
 // وعليه تقوم المعركة المباشرة والإعادات. لذلك لا يُستخدم هنا Math.random ولا sin/cos/pow/hypot.
-import { W, H, TPS, UNITS, BUILDS, HEROES, SHELLS, PERKS, AURA, BRIDGES, BHALF, cellX, cellY, POSTS, SITES, DOCTRINES, TUNE, ULT, MAXWAR, DECK, COLS, ROWS, MAXLV, MAXSHELL, MAXBUILD } from './data.js';
+import { W, H, TPS, UNITS, BUILDS, HEROES, SHELLS, PERKS, AURA, BRIDGES, BHALF, cellX, cellY, POSTS, SITES, DOCTRINES, TUNE, ULT, GIANTS, MAXWAR, DECK, COLS, ROWS, MAXLV, MAXSHELL, MAXBUILD } from './data.js';
 
 const DT = 1 / TPS, R0 = 15, R1 = 17, CROWD = 108;
 const OFF = [[0, 0], [-.7, .2], [.7, .2], [0, -.8], [-.7, -.8], [.7, -.8], [0, .9]], LOFF = [[0, 0], [-.55, 0], [.55, 0], [-.55, -.6], [.55, -.6], [0, -.6]];
@@ -15,7 +15,7 @@ export const sidePower = c => { let p = linePower(c.plan); for (const h of c.her
 export class Sim {
   constructor(setup) {
     this.cfg = setup; this.tick = 0; this.rs = (setup.seed >>> 0) || 1; this.nid = 1;
-    this.E = []; this.M = new Map(); this.traps = []; this.P = []; this.Z = []; this.ev = []; this.over = null; this.wellOwn = -1; this.well = 0; this.goal = setup.goal || 'siege'; this.gn = setup.gn || 0; this.held = 0;
+    this.E = []; this.M = new Map(); this.traps = []; this.P = []; this.Z = []; this.ev = []; this.over = null; this.wellOwn = -1; this.well = 0; this.goal = setup.goal || 'siege'; this.gn = setup.gn || 0; this.held = 0; this.score = 0;
     this.len = (setup.time || 180) * TPS; this.wx = setup.weather || 'clear';
     this.S = setup.sides.map((c, s) => {
       const deck = c.deck.slice(0, DECK);
@@ -28,6 +28,7 @@ export class Sim {
       sd.eq = 1; if (setup.fair) { sd.eq = Math.max(.3, Math.min(4, Math.sqrt(Math.max(4000, goal) / Math.max(1, pwr[sd.s])))); }
       if (!sd.c.seq) for (let i = sd.q.length - 1; i > 0; i--) { const j = this.ri(i + 1); [sd.q[i], sd.q[j]] = [sd.q[j], sd.q[i]]; }
       const s = sd.s; let fl = lvMul(sd.c.fort || 1); for (const m of sd.mods) fl *= m.fort || 1;
+      if (setup.giant != null && s) { this.giantIn(GIANTS[setup.giant]); return; }
       this.fort(s, 'tower', 3.5, 6, fl, 0); this.fort(s, 'keep', 9, 2.8, fl, 1); this.fort(s, 'tower', 14.5, 6, fl, 2);
       const d = sd.c.doctrine, line = (sd.c.plan || []); let tot = 0; for (const p of line) if (UNITS[p.id]) tot += p.boss ? 1 : UNITS[p.id].n;
       for (const p of line) {
@@ -39,6 +40,21 @@ export class Sim {
       sd.H.forEach((q, i) => { const p = POSTS[q.h.post] || POSTS[i]; this.hero(s, q, p[0], p[1]); });
       sd.L.forEach(q => { const p = SITES[q.site] || SITES[0], e = this.add({ s, k: 'lnch', shl: q.k, st: 1, x: this.fx(s, p[0]), y: this.fy(s, p[1]), hp: 1500 * fl, max: 1500 * fl, dmg: 0, as: 9, rg: 0, r: .6, sp: 0 }); q.eid = e.id; });
     });
+  }
+  giantIn(G) { this.G = G; const e = this.add({ s: 1, k: G.k, giant: 1, boss: 1, x: 9, y: 27.5, hp: 1e9, max: 1e9, dmg: 620, as: 1.8, rg: 1.7, sp: .62, r: 2.8, air: 1, splash: 3, fly: G.fly ? 1 : 0, bld: 0, min: 0, rank: 6, hide: 0, charm: 0, charge: 0, run: 0, spawn: 0, life: 0, guard: null, arm: 1, multi: 0, line: 0, lv: 10, shot: G.k === 'g6' ? 'fire' : '', gp: 6 }); this.gid = e.id; }
+  weakTo(by, w) { if (!by) return false; const f = UNITS[by.k]; switch (w) { case 'shot': return !!by.shot && !by.fly && !by.st; case 'fire': return !!by.burn || by.shot === 'fire' || by.z === 'fire'; case 'fly': return !!by.fly; case 'air': return !!by.air && !by.st; case 'splash': return by.splash > 0 && !by.st; case 'beast': return !!f && f.kind === 'وحش'; case 'mount': return !!by.mount; } return false; }
+  giantPow(u) { // قدرة العملاق
+    const G = this.G, near = r => this.foes(1, u.x, u.y, r).filter(e => !e.fort), rage = 1 + Math.floor(this.tick / 400) * .3; this.ev.push({ e: 'gpow', k: G.pow, x: u.x, y: u.y });
+    const push = (e, p) => { if (e.st) return; const dx = e.x - u.x, dy = e.y - u.y, d = Math.sqrt(dx * dx + dy * dy) || 1; e.x = this.clampX(e.x + dx / d * p); e.y += dy / d * p; };
+    switch (G.pow) {
+      case 'quake': for (const e of near(4.6)) { this.hurt(e, 420 * rage, u); e.stun = Math.max(e.stun, 1.1); } this.ev.push({ e: 'boom', x: u.x, y: u.y, r: 4.6 }); break;
+      case 'wave': for (const e of near(6)) { this.hurt(e, 260 * rage, u); push(e, 3.2); e.slow = 2.5; } this.ev.push({ e: 'boom', x: u.x, y: u.y, r: 6 }); break;
+      case 'venom': for (let i = 0; i < 2; i++) { const t = this.dense(1, u.x, u.y, 11); const o = i ? 1.6 : 0; if (t) this.Z.push({ k: 'venom', s: 1, x: this.clampX(t.x + o), y: t.y + o, r: 2.4, t: 4.5, dmg: 110 * rage, iv: .5, c: .2, by: 0 }); } break;
+      case 'rocks': { const l = this.foes(1, u.x, u.y, 13); for (let i = 0; i < 5 && l.length; i++) { const e = l[this.ri(l.length)]; this.Z.push({ k: 'shell', s: 1, x: e.x, y: e.y, r: 1.9, t: .5 + i * .35, dmg: 420 * rage, iv: 9, c: .4 + i * .35, by: 0 }); } break; }
+      case 'horde': for (let i = 0; i < 7; i++) this.unit(1, 'nasnas', this.clampX(u.x + (i - 3) * .9), u.y - 1.9, { lv: 7, spawn: .5 }); break;
+      case 'inferno': for (const o of [-2.6, 0, 2.6]) this.Z.push({ k: 'fire', s: 1, x: this.clampX(u.x + o), y: u.y - 3.4, r: 1.9, t: 3.5, dmg: 125 * rage, iv: .5, c: .3, by: 0 }); break;
+      case 'charm': for (const e of near(6.5).filter(e => !e.st && !e.hero && e.rank < 4).sort((a, b) => b.max - a.max || a.id - b.id).slice(0, 2)) { this.S[0].count--; e.s = 1; this.S[1].count++; e.tgt = 0; e.guard = null; e.stun = .5; this.ev.push({ e: 'charm', x: e.x, y: e.y }); } break;
+    }
   }
   rnd() { let t = this.rs = (this.rs + 0x6D2B79F5) | 0; t = Math.imul(t ^ t >>> 15, 1 | t); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
   ri(n) { return Math.floor(this.rnd() * n); }
@@ -170,6 +186,7 @@ export class Sim {
   hurt(e, d, by) {
     if (e.dead) return; d *= (e.arm || 1) * (e.hold ? .82 : 1) * (e.mark > 0 ? 1.5 : 1); if (e.ult === 'spear' && by && by.max && !by.shot && !by.st && by !== e) { by.hp -= Math.min(d * .4, by.hp - 1); }
     if (e.shield > 0) { const a = Math.min(e.shield, d); e.shield -= a; d -= a; }
+    if (e.giant) { if (by && by.s === 1) return; const w = this.weakTo(by, this.G.weak); if (w) d *= this.G.wm; this.score += d; e.hit = 1; e.wk = w ? 1 : 0; if (by && by.leech && by.max) by.hp = Math.min(by.max, by.hp + d * by.leech); return; }
     e.hp -= d; e.hit = 1; if (e.guard) e.guard = null;
     if (by && by.rage > 0) by.hp = Math.min(by.max, by.hp + d * .35); if (by && by.leech && by.max) by.hp = Math.min(by.max, by.hp + d * by.leech);
     if (e.fort && by) this.S[1 - e.s].dealt += d;
@@ -186,7 +203,7 @@ export class Sim {
     if (this.goal === 'kill' && e.s === 1 && e.boss) { this.end(0, 'goal'); return; }
     if (e.fort) {
       foe.forts++; if (e.s === 1 && ['nodep', 'few', 'air', 'fast'].includes(this.goal)) { if (e.k === 'keep') foe.forts = 3; this.end(0, 'goal'); return; }
-      if (e.k === 'keep') { foe.forts = 3; this.end(1 - e.s, 'keep'); return; }
+      if (e.k === 'keep') { if (this.gid) { this.end(0, 'giant'); return; } foe.forts = 3; this.end(1 - e.s, 'keep'); return; }
       // الفزعة: من يخسر قلعة تأتيه النجدة
       own.fz++; const x = this.fx(e.s, e.x), lv = this.avg(e.s);
       this.squad(e.s, 'horse', x, 3.2, { lv: lv + 2, n: 4, spawn: .6 }); this.squad(e.s, 'sword', x, 4.6, { lv: lv + 2, n: 5, spawn: .6 }); if (own.fz > 1) this.squad(e.s, 'archer', 9, 6, { lv: lv + 2, n: 5, spawn: .6 });
@@ -197,7 +214,7 @@ export class Sim {
   avg(s) { const l = this.cfg.sides[s].lv || {}, d = this.S[s].deck; let t = 0; for (const k of d) t += l[k] || 1; return Math.max(1, Math.round(t / d.length)); }
   end(w, why) { if (!this.over) { this.over = { w, why }; this.ev.push({ e: 'over', w, why }); } }
 
-  valid(u, t) { return t && !t.dead && !t.trap && t.s !== u.s && !(t.fly && !u.air) && !(t.hide > 0) && !(u.bld && !t.st) && !(t.spawn > 0); }
+  valid(u, t) { return t && !t.dead && !t.trap && t.s !== u.s && !(t.fly && !u.air) && !(t.hide > 0) && !(u.bld && !t.st && !t.giant) && !(t.spawn > 0); }
   pick(u) {
     const sight = u.guard ? Math.max(5.5, u.rg + .5) : Math.max(5.2, u.rg + .8); let b = null, bd = 1e9;
     for (const t of this.E) {
@@ -209,6 +226,7 @@ export class Sim {
       if (d < bd) { bd = d; b = t; }
     }
     if (b || u.st || u.guard || u.hold) return b;
+    if (this.gid && u.s === 0) { const g = this.get(this.gid); return g && this.valid(u, g) ? g : null; }
     for (const t of this.E) { if (!t.fort || t.dead || t.s === u.s) continue; const dx = t.x - u.x, dy = t.y - u.y, d = Math.sqrt(dx * dx * 2.2 + dy * dy) + (t.k === 'keep' ? 1.5 : 0); if (d < bd) { bd = d; b = t; } }
     return b;
   }
@@ -273,6 +291,7 @@ export class Sim {
       if (u.life > 0) { u.life -= DT; if (u.life <= 0) { u.dead = 1; if (!u.st) this.S[u.s].count--; this.ev.push({ e: 'die', id: u.id, k: u.k, s: u.s, x: u.x, y: u.y, st: u.st }); continue; } }
       if (u.poi > 0) { u.poi -= DT; if ((T + u.id) % 10 === 0) { this.hurt(u, u.poiD * .5, null); if (u.dead) continue; } }
       if (u.buff > 0) u.buff -= DT; if (u.slow > 0) u.slow -= DT; if (u.hide > 0) u.hide -= DT; if (u.cd > 0) u.cd -= DT; if (u.rage > 0) u.rage -= DT;
+      if (u.giant) { u.stun = 0; u.slow = 0; u.poi = Math.min(u.poi, 4); if (this.G.fly) u.fly = T % 360 < 190 ? 1 : 0; u.gp -= DT; if (u.gp <= 0) { u.gp = Math.max(4.5, 8.5 - T / 500); this.giantPow(u); if (this.over) return; } u.dmg = 620 * (1 + Math.floor(T / 400) * .3); }
       if (u.stun > 0) { u.stun -= DT; continue; }
       if (u.trap || (u.st && !u.dmg)) continue;
       const sd = this.S[u.s], as = u.as * (u.rage > 0 || (u.ult === 'ghoul' && u.hp < u.max * .5) ? .5 : 1);
@@ -299,12 +318,13 @@ export class Sim {
     // المقذوفات
     for (const p of this.P) { p.t += DT; if (p.shl) { if (p.t >= p.dur) { p.done = 1; this.shellLand(p); if (this.over) return; } continue; } const t = this.get(p.tgt); if (t) { p.x = t.x; p.y = t.y; } if (p.t >= p.dur) { p.done = 1; const by = this.get(p.by) || { s: p.s, air: 1, shot: p.k, x: p.x0, y: p.y0 }; this.land(p.s, p.x, p.y, t, p.dmg, p.splash, by); if (p.burn && !this.over) this.Z.push({ k: 'fire', s: p.s, x: p.x, y: p.y, r: by.ult === 'naft' ? 2.2 : 1.2, t: by.ult === 'naft' ? 3.4 : 1.6, dmg: p.dmg * .14, iv: .4, c: .3, by: 0 }); if (this.over) return; } }
     this.P = this.P.filter(p => !p.done);
-    for (const z of this.Z) { z.t -= DT; z.c -= DT; if (z.c <= 0) { z.c += z.iv; const by = this.get(z.by) || { s: z.s }; for (const e of this.foes(z.s, z.x, z.y, z.r)) { if (z.k === 'frost' && !e.st) e.slow = 1.2; this.hurt(e, z.dmg * (e.fort && z.k !== 'shell' ? .4 : 1), by); } this.ev.push({ e: 'zone', k: z.k, x: z.x, y: z.y, r: z.r }); if (this.over) return; } }
+    for (const z of this.Z) { z.t -= DT; z.c -= DT; if (z.c <= 0) { z.c += z.iv; const by = this.get(z.by) || { s: z.s, z: z.k }; for (const e of this.foes(z.s, z.x, z.y, z.r)) { if (z.k === 'frost' && !e.st) e.slow = 1.2; this.hurt(e, z.dmg * (e.fort && z.k !== 'shell' ? .4 : 1), by); } this.ev.push({ e: 'zone', k: z.k, x: z.x, y: z.y, r: z.r }); if (this.over) return; } }
     this.Z = this.Z.filter(z => z.t > 0);
     if (T % 10 === 0) { this.E = E.filter(e => { if (e.dead) this.M.delete(e.id); return !e.dead; }); this.traps = this.traps.filter(e => !e.dead); }
     if (T >= this.len) this.judge();
   }
   judge() {
+    if (this.gid) return this.end(0, 'giant');
     if (this.goal === 'survive') return this.end(this.fortAlive(0, 1) ? 0 : 1, 'time'); if (this.goal === 'kill' || this.goal === 'well') return this.end(1, 'time'); if (['nodep', 'few', 'air', 'fast'].includes(this.goal)) return this.end(this.S[0].forts > 0 ? 0 : 1, 'time');
     const f = s => { let h = 0; for (const e of this.E) if (e.fort && e.s === s && !e.dead) h += e.hp / e.max; return h; };
     if (this.cfg.siege) { const a = this.S[0].forts; return this.end(a > 0 && a > this.S[1].forts ? 0 : 1, 'time'); }
@@ -317,11 +337,11 @@ export class Sim {
       const a = E[i]; if (a.dead || a.trap) continue;
       for (let j = i + 1; j < n; j++) {
         const b = E[j]; if (b.dead || b.trap || (a.st && b.st) || !a.fly !== !b.fly) continue;
-        const m = a.r + b.r, dx = b.x - a.x; if (dx > m || dx < -m) continue; const dy = b.y - a.y; if (dy > m || dy < -m) continue;
+        const m = (a.r + b.r) * (a.st || b.st ? 1 : 1.16), dx = b.x - a.x; if (dx > m || dx < -m) continue; const dy = b.y - a.y; if (dy > m || dy < -m) continue;
         const q = dx * dx + dy * dy; if (q >= m * m) continue; let d = Math.sqrt(q), ux, uy; if (d < .01) { ux = (a.id & 1) ? 1 : -1; uy = .3; d = .01; } else { ux = dx / d; uy = dy / d; }
         const o = m - d;
         if (a.st || b.st) { const u = a.st ? b : a, k = a.st ? 1 : -1; const sd = (u.x > (a.st ? a : b).x) === (u.y > (a.st ? a : b).y) ? 1 : -1; u.x += (ux * k) * o; u.y += (uy * k) * o; if (u.mv) { const side = (u.id & 1) || u.x > (a.st ? a : b).x ? 1 : -1; u.x += side * .03; } }
-        else { const wa = b.max / (a.max + b.max), wb = 1 - wa, f = o * .5; a.x -= ux * f * wa; a.y -= uy * f * wa; b.x += ux * f * wb; b.y += uy * f * wb; }
+        else { const wa = a.giant ? 0 : b.giant ? 1 : b.max / (a.max + b.max), wb = 1 - wa, f = o * .82; a.x -= ux * f * wa; a.y -= uy * f * wa; b.x += ux * f * wb; b.y += uy * f * wb; }
       }
     }
     for (const u of E) if (!u.st && !u.dead) {
@@ -373,5 +393,5 @@ export function cleanSide(o, lvAll) {
   const heroes = [], ps = {}; for (const h of Array.isArray(o.heroes) ? o.heroes : []) { if (!h || !own(HEROES, h.id) || heroes.length > 1 || heroes.some(q => q.id === h.id)) continue; let p = int(h.post, 0, POSTS.length - 1); while (ps[p]) p = (p + 1) % POSTS.length; ps[p] = 1; heroes.push({ id: h.id, lv: lvAll || int(h.lv, 1, MAXLV), post: p, mode: h.mode === 'd' ? 'd' : 'a' }); }
   for (const k of ['malik', 'zarqa']) if (heroes.length < 2 && !heroes.some(q => q.id === k)) { let p = 1; while (ps[p]) p = (p + 1) % POSTS.length; ps[p] = 1; heroes.push({ id: k, lv: lvAll || 1, post: p, mode: 'a' }); }
   const shells = [], st = {}; for (const q of Array.isArray(o.shells) ? o.shells : []) { const t = q && (q.site | 0); if (!q || !own(SHELLS, q.k) || shells.length >= MAXSHELL || t < 0 || t >= SITES.length || st[t] || shells.some(z => z.k === q.k)) continue; st[t] = 1; shells.push({ k: q.k, site: t }); }
-  return { name: String(o.name || 'لاعب').replace(/[<>&"'`]/g, '').slice(0, 16), deck, lv, heroes, shells, doctrine: own(DOCTRINES, o.doctrine) ? o.doctrine : 'qalb', plan: cleanLine(o.plan, !!o.guard), guard: !!o.guard, seq: !!o.guard, auto: !!o.auto, fort: lvAll || int(o.fort, 1, MAXLV) };
+  return { name: String(o.name || 'لاعب').replace(/[<>&"'`]/g, '').slice(0, 16), deck, lv, heroes, shells, doctrine: own(DOCTRINES, o.doctrine) ? o.doctrine : 'qalb', tag: String(o.tag || '').replace(/[^A-Z0-9\u0621-\u064A]/g, '').slice(0, 3), av: own(UNITS, o.av) || own(HEROES, o.av) || /^g[1-7]$/.test(o.av) ? o.av : heroes[0].id, plan: cleanLine(o.plan, !!o.guard), guard: !!o.guard, seq: !!o.guard, auto: !!o.auto, fort: lvAll || int(o.fort, 1, MAXLV) };
 }
