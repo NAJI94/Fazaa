@@ -19,7 +19,7 @@ export class Sim {
     this.len = (setup.time || 180) * TPS; this.wx = setup.weather || 'clear';
     this.S = setup.sides.map((c, s) => {
       const deck = c.deck.slice(0, DECK);
-      return { c, s, water: 5, q: deck.map((_, i) => i), deck, forts: 0, kills: 0, horn: 0, hornCd: 0, rally: 0, H: (c.heroes || []).slice(0, 2).map((h, i) => ({ h, eid: 0, t: 0, abl: .45 - i * .15 })), L: (c.shells || []).slice(0, MAXSHELL).map((q, i) => ({ k: q.k, site: q.site, eid: 0, cd: 8 + i * 4 })), auto: !!c.ai || !!c.auto, at: 1, mods: (c.heroes || []).slice(0, 2).map(h => AURA[h.id][0]), wm: 1, shm: 1, seq: c.seq ? 0 : 9, abm: 1, loss: 0, count: 0, think: 1 + s * .3, lane: 1, fz: 0, dealt: 0 };
+      return { c, s, water: 5, q: deck.map((_, i) => i), deck, forts: 0, kills: 0, horn: 0, hornCd: 0, rally: 0, H: (c.heroes || []).slice(0, 2).map((h, i) => ({ h, eid: 0, t: 0, abl: .45 - i * .15 })), L: (c.shells || []).slice(0, MAXSHELL).map((q, i) => ({ k: q.k, site: q.site, eid: 0, cd: 8 + i * 4 })), auto: !!c.ai || !!c.auto, at: 1, mods: (c.heroes || []).slice(0, 2).map(h => AURA[h.id][0]), wm: 1, shm: 1, seq: c.seq ? 0 : 9, abm: 1, loss: 0, count: 0, think: 1 + s * .3, lane: 1, fz: 0, dealt: 0, sty: .3 };
     });
     // عدالة المباشر: يُعادَل خط الجيشين بحيث تتساوى القوة ويبقى الفرق في الخطة
     const pwr = this.S.map(sd => linePower(sd.c.plan)), goal = setup.fair ? (pwr[0] + pwr[1]) / 2 : 0;
@@ -30,12 +30,12 @@ export class Sim {
       const s = sd.s; let fl = lvMul(sd.c.fort || 1); for (const m of sd.mods) fl *= m.fort || 1;
       if (setup.giant != null && s) { this.giantIn(GIANTS[setup.giant]); return; }
       this.fort(s, 'tower', 3.5, 6, fl, 0); this.fort(s, 'keep', 9, 2.8, fl, 1); this.fort(s, 'tower', 14.5, 6, fl, 2);
-      const d = sd.c.doctrine, line = (sd.c.plan || []); let tot = 0; for (const p of line) if (UNITS[p.id]) tot += p.boss ? 1 : UNITS[p.id].n;
+      const d = sd.c.doctrine, line = (sd.c.plan || []); { let c = 0; for (const p of line) if (UNITS[p.id]) c += UNITS[p.id].cost * 100; sd.sm = c ? Math.sqrt(linePower(line) / c) * sd.eq : 1; if (sd.sm > 4.4) sd.sm = 4.4; } let tot = 0; for (const p of line) if (UNITS[p.id]) tot += p.boss ? 1 : UNITS[p.id].n;
       for (const p of line) {
         const x = cellX(p.c), y = cellY(p.r); if (BUILDS[p.id]) { this.build(s, p.id, x, y, fl); continue; }
         // الازدحام: إذا زاد العدد تقلّ أفراد الفرقة وتزيد قوة كل فرد بنفس المقدار
         const n0 = p.boss ? 1 : UNITS[p.id].n, n = tot > CROWD ? Math.max(1, Math.round(n0 * CROWD / tot)) : n0;
-        this.squad(s, p.id, x, y, { line: 1, lv: p.lv || 1, eq: sd.eq * Math.sqrt(n0 / n), n, col: p.c, doc: d, guard: !!sd.c.guard, boss: p.boss });
+        this.squad(s, p.id, x, y, { line: 1, lv: p.lv || 1, eq: sd.eq * Math.sqrt(n0 / n), n, col: p.c, row: p.r, doc: d, guard: !!sd.c.guard, boss: p.boss });
       }
       sd.H.forEach((q, i) => { const p = POSTS[q.h.post] || POSTS[i]; this.hero(s, q, p[0], p[1]); });
       sd.L.forEach(q => { const p = SITES[q.site] || SITES[0], e = this.add({ s, k: 'lnch', shl: q.k, st: 1, x: this.fx(s, p[0]), y: this.fy(s, p[1]), hp: 1500 * fl, max: 1500 * fl, dmg: 0, as: 9, rg: 0, r: .6, sp: 0 }); q.eid = e.id; });
@@ -89,10 +89,12 @@ export class Sim {
     if (o.doc === 'hilal') u.as /= 1.15;
     if (o.doc === 'karr') u.sp *= 1.18;
     if (o.doc === 'sadd') { u.hp *= 1.18; u.sp *= .9; }
+    if (o.doc === 'nasr' && o.row < 2) u.dmg *= 1.25;
+    if (o.doc === 'nar') u.dmg *= 1.12;
     if (lv >= P5) { const p = PERKS[k][0]; u.hp *= p.hp || 1; u.dmg *= p.dmg || 1; u.sp *= p.sp || 1; if (p.splash) splash = Math.max(splash, p.splash); arm = p.arm || arm; multi = p.multi || multi; leech = p.leech || leech; stunHit = p.stun || 0; }
     if (lv >= P10) { u.hp *= 1.2; u.dmg *= 1.2; } const ult = o.line && lv >= 10 ? ULT[k][3] || k : 0; if (ult === 'camel' || ult === 'manj') multi = 2; if (ult === 'naft') splash = Math.max(splash, 2.6);
-    this.aura(s, k, f, u); if (this.wx === 'rain' && f.mount) u.sp *= .85; if (this.wx === 'storm' && f.shot && u.rg > 3) u.rg *= .8;
-    return this.add({ s, k, x, y, hp: u.hp, max: u.hp, dmg: u.dmg, as: u.as, rg: u.rg, sp: u.sp, r: f.r * (o.boss ? 1.6 : 1), air: f.air, shot: f.shot, splash, fly: f.fly, bld: f.bld, heal: f.heal, min: f.min || 0, mount: f.mount, anti: f.anti, charge: f.charge ? 1 : 0, run: 0, hide: f.hide || 0, sneak: f.sneak, push: f.push, slowHit: f.slow, charm: f.charm ? 2.5 : 0, drum: f.drum ? 1.5 : 0, burn: f.burn, poison: f.poison, arm, multi, leech, stunHit, lv, ult, ucd: ult && ULT[k][2] ? 3 + (o.ix || 0) * ULT[k][2] : 0, un: o.of || 1, hits: 0, mark: 0, boss: o.boss ? 1 : 0, mini: o.mini, line: o.line ? 1 : 0, rank: o.boss ? 5 : 1, guard: o.guard ? { x, y } : null, spawn: o.spawn || 0, life: o.life || 0 });
+    this.aura(s, k, f, u); const sh0 = o.doc === 'raml' ? u.hp * .18 : 0; if (this.wx === 'rain' && f.mount) u.sp *= .85; if (this.wx === 'storm' && f.shot && u.rg > 3) u.rg *= .8;
+    const e = this.add({ s, k, x, y, hp: u.hp, max: u.hp, dmg: u.dmg, as: u.as, rg: u.rg, sp: u.sp, r: f.r * (o.boss ? 1.6 : 1), air: f.air, shot: f.shot, splash, fly: f.fly, bld: f.bld, heal: f.heal, min: f.min || 0, mount: f.mount, anti: f.anti, charge: f.charge ? 1 : 0, run: 0, hide: f.hide || 0, sneak: f.sneak, push: f.push, slowHit: f.slow, charm: f.charm ? 2.5 : 0, drum: f.drum ? 1.5 : 0, burn: f.burn, poison: f.poison, arm, multi, leech, stunHit, lv, ult, ucd: ult && ULT[k][2] ? 3 + (o.ix || 0) * ULT[k][2] : 0, un: o.of || 1, hits: 0, mark: 0, boss: o.boss ? 1 : 0, mini: o.mini, line: o.line ? 1 : 0, rank: o.boss ? 5 : 1, guard: o.guard ? { x, y } : null, spawn: o.spawn || 0, life: o.life || 0 }); e.shield = sh0; return e;
   }
   squad(s, k, bx, by, o = {}) {
     const n = o.n || UNITS[k].n, tb = o.line ? LOFF : OFF, sc = o.line ? .78 : .8;
@@ -139,12 +141,28 @@ export class Sim {
     if (c.c === 'auto') { sd.auto = !!c.n; return true; }
     if (c.c === 'shl') { const q = sd.L[c.i | 0], e = q && this.get(q.eid); if (!e || q.cd > 0 || !(c.x >= 0 && c.x <= W && c.y >= 0 && c.y <= H)) return false; q.cd = SHELLS[q.k].cd / sd.shm; const dx = c.x - e.x, dy = c.y - e.y; e.anim = 1; this.P.push({ id: this.nid++, k: 'shell', shl: q.k, s: c.s, x0: e.x, y0: e.y, x: c.x, y: c.y, tgt: 0, t: 0, dur: .7 + Math.sqrt(dx * dx + dy * dy) * .035, dmg: 0, h: 1, m: lvMul(sd.c.fort || 1) }); this.ev.push({ e: 'fire', s: c.s, k: q.k, x: e.x, y: e.y, tx: c.x, ty: c.y }); return true; }
     if (c.c === 'horn') { if (sd.hornCd > 0) return false; sd.horn = 4; sd.hornCd = sd.c.doctrine === 'karr' ? 16 : 22; this.ev.push({ e: 'horn', s: c.s }); return true; }
+    if (c.c === 'sty') { if (sd.sty < 1) return false; return this.style(sd); }
     if (c.c === 'emo') { this.ev.push({ e: 'emo', s: c.s, n: c.n | 0 }); return true; }
     return false;
   }
   foes(s, x, y, r, f) { const o = []; for (const e of this.E) if (e.s !== s && !e.dead && !e.trap && !(e.spawn > 0)) { const dx = e.x - x, dy = e.y - y, q = r + e.r; if (dx * dx + dy * dy <= q * q && (!f || f(e))) o.push(e); } return o; }
   mates(s, x, y, r) { const o = []; for (const e of this.E) if (e.s === s && !e.dead && !e.st) { const dx = e.x - x, dy = e.y - y; if (dx * dx + dy * dy <= r * r) o.push(e); } return o; }
   dense(s, x, y, r) { let b = null, bn = -1; for (const e of this.foes(s, x, y, r)) { const n = this.foes(s, e.x, e.y, 2.4).length + (e.st ? .5 : 0); if (n > bn) { bn = n; b = e; } } return b; }
+  // ضربة الأسلوب: مرة كل 40 ثانية تقريبًا، وقوتها من مستوى خط الجيش
+  style(sd) {
+    const s = sd.s, k = sd.c.doctrine, m = sd.sm, by = { s, air: 1 }, up = s ? -1 : 1, t = this.dense(s, 9, this.fy(s, 17), 40); if (!t && k !== 'qalb' && k !== 'sadd') return false; const x = t ? t.x : 9, y = t ? t.y : 16, big = e => e.st || e.giant || e.rank > 3;
+    sd.sty = 0; this.ev.push({ e: 'sty', s, k, x, y });
+    switch (k) {
+      case 'qalb': for (const e of this.mates(s, 9, 16, 40)) e.shield = Math.max(e.shield, e.max * .34); break;
+      case 'kamasha': for (const e of this.foes(s, x, y, 5)) { if (!big(e)) { e.x = this.clampX(e.x + (x - e.x) * .6); e.y += (y - e.y) * .6; e.slow = Math.max(e.slow, 3); e.stun = Math.max(e.stun, .7); } this.hurt(e, 440 * m, by); if (this.over) return true; } break;
+      case 'hilal': { const l = [[x, y]]; for (let i = 0; i < 2; i++) { let b = null, bn = -1; for (const e of this.foes(s, 9, 16, 40)) { let far = true; for (const q of l) { const dx = e.x - q[0], dy = e.y - q[1]; if (dx * dx + dy * dy < 12) far = false; } if (!far) continue; const n = this.foes(s, e.x, e.y, 2.4).length; if (n > bn) { bn = n; b = e; } } l.push(b ? [b.x, b.y] : [x, y]); } l.forEach((q, i) => this.Z.push({ k: 'rain', s, x: q[0], y: q[1], r: 2.6, t: 2.6 + i * .3, dmg: 80 * m, iv: .5, c: .5 + i * .3, by: 0 })); break; }
+      case 'karr': sd.rally = Math.max(sd.rally, 5); for (const e of this.foes(s, 9, 16, 40)) { const dx = e.x - x; if (dx > 2.8 || dx < -2.8) continue; if (!big(e)) { e.y += up * 2.4; e.stun = Math.max(e.stun, .6); } this.hurt(e, 440 * m, by); if (this.over) return true; } break;
+      case 'sadd': for (const e of this.foes(s, 9, this.fy(s, 6), 40)) if (!big(e) && this.fy(s, e.y) < 19) { e.y += up * 3.4; e.slow = Math.max(e.slow, 3.5); e.stun = Math.max(e.stun, .8); } for (const e of this.mates(s, 9, 16, 40)) e.hp = Math.min(e.max, e.hp + e.max * .2); break;
+      case 'nasr': { let b = null, v = -1; for (const e of this.foes(s, 9, 16, 40)) if (!e.st) { const q = e.hp + e.dmg * 6; if (q > v) { v = q; b = e; } } b = b || t; const o = this.ev[this.ev.length - 1]; o.x = b.x; o.y = b.y; for (const e of this.foes(s, b.x, b.y, 2.8)) { if (!big(e)) e.stun = Math.max(e.stun, 1.6); this.hurt(e, (e === b ? 1650 : 640) * m, by); if (this.over) return true; } break; }
+      case 'raml': for (const e of this.foes(s, x, y, 7)) if (!big(e)) { e.slow = Math.max(e.slow, 5); e.stun = Math.max(e.stun, 1.3); } this.Z.push({ k: 'dust', s, x, y, r: 5, t: 4, dmg: 34 * m, iv: .5, c: .3, by: 0 }); break;
+      case 'nar': for (const [a, b] of [[0, 2.4], [2.1, 1.2], [2.1, -1.2], [0, -2.4], [-2.1, -1.2], [-2.1, 1.2]]) this.Z.push({ k: 'fire', s, x: this.clampX(x + a), y: y + b, r: 1.7, t: 3.6, dmg: 66 * m, iv: .5, c: .4, by: 0 }); break;
+    } return true;
+  }
   shellLand(p) {
     const f = SHELLS[p.shl], s = p.s, m = p.m, by = { s, air: 1 }; this.ev.push({ e: 'shell', k: p.shl, s, x: p.x, y: p.y, r: f.r });
     if (p.shl === 'luban') { for (const e of this.mates(s, p.x, p.y, f.r)) { e.hp = Math.min(e.max, e.hp + e.max * .35); e.shield = Math.max(e.shield, e.max * .3); } return; }
@@ -191,7 +209,7 @@ export class Sim {
       case 'juha': { const r = this.ri(3); if (r === 0) { for (const e of this.foes(s, h.x, h.y, 6)) if (!e.fort) e.stun = Math.max(e.stun, 2.4); } else if (r === 1) for (const e of this.mates(s, h.x, h.y, 6)) e.hp = Math.min(e.max, e.hp + e.max * .35); else sd.water = Math.min(10, sd.water + 4); this.ev.push({ e: 'txt', x: h.x, y: h.y, t: ['ههههه!', 'سلامتكم', '+4 ماء'][r] }); break; }
       case 'imru': this.squad(s, 'saluqi', this.fx(s, h.x), this.fy(s, h.y) + .6, { lv: hl * 2 + 4, n: 5, spawn: .3 }); break;
       case 'kulayb': for (const e of this.foes(s, h.x, h.y, 4)) { this.hurt(e, 170 * m, h); push(e, 2.4); if (this.over) return; } for (const e of this.mates(s, h.x, h.y, 5)) e.shield = Math.max(e.shield, 380 * m); this.ev.push({ e: 'boom', x: h.x, y: h.y, r: 4 }); break;
-      case 'marjana': { const l = this.foes(s, h.x, h.y, 7.5), used = []; for (let i = 0; i < 3 && l.length; i++) { const e = l.splice(this.ri(l.length), 1)[0]; if (used.some(q => Math.abs(q.x - e.x) + Math.abs(q.y - e.y) < 1.6)) { i--; continue; } used.push(e); this.Z.push({ k: 'fire', s, x: e.x, y: e.y, r: 1.8, t: 4, dmg: 88 * m, iv: .5, c: 0, by: h.id }); } break; }
+      case 'marjana': { const l = this.foes(s, h.x, h.y, 7.5), used = []; for (let i = 0; i < 3 && l.length; i++) { const e = l.splice(this.ri(l.length), 1)[0]; if (used.some(q => Math.abs(q.x - e.x) + Math.abs(q.y - e.y) < 1.6)) { i--; continue; } used.push(e); this.Z.push({ k: 'fire', s, x: e.x, y: e.y, r: 1.8, t: 4, dmg: 80 * m, iv: .5, c: 0, by: h.id }); } break; }
       case 'jazari': { let y = h.y + (s ? -1.4 : 1.4); if (y > 14.4 && y < 17.6) y = s ? 17.9 : 14.1; const b = this.add({ s, k: 'btower', st: 1, x: this.clampX(h.x), y, hp: 1500 * m, max: 1500 * m, dmg: 95 * m, as: .7, rg: 6.5, r: .7, air: 1, shot: 'arrow', splash: 0, sp: 0, life: 16 }); this.ev.push({ e: 'raise', id: b.id }); break; }
       case 'mawiya': for (const o of [-1.4, 1.4]) this.unit(s, 'camel', this.clampX(h.x + o), h.y, { lv: hl * 2 + 2, spawn: .5 }); break;
       case 'arwa': { let t = null, q = 1; for (const e of this.E) if (e.fort && e.s === s && !e.dead && e.hp / e.max < q) { q = e.hp / e.max; t = e; } if (t) { t.hp = Math.min(t.max, t.hp + t.max * .16); this.ev.push({ e: 'heal', x: t.x, y: t.y }); } for (const e of this.mates(s, h.x, h.y, 6)) e.hp = Math.min(e.max, e.hp + e.max * .25); break; }
@@ -292,7 +310,7 @@ export class Sim {
     for (const sd of this.S) {
       const wb = this.wellOwn === sd.s ? (this.wx === 'noon' ? 1.45 : 1.28) : 1;
       sd.water = Math.min(10, sd.water + DT / 2.7 * fast * wm * wb * sd.wm * (sd.c.gain || 1));
-      if (sd.horn > 0) { sd.horn -= DT; if (sd.horn <= 0) { sd.rally = 4.5; this.ev.push({ e: 'rally', s: sd.s }); } } if (sd.rally > 0) sd.rally -= DT; if (sd.hornCd > 0) sd.hornCd -= DT;
+      if (sd.horn > 0) { sd.horn -= DT; if (sd.horn <= 0) { sd.rally = 4.5; this.ev.push({ e: 'rally', s: sd.s }); } } if (sd.rally > 0) sd.rally -= DT; if (sd.hornCd > 0) sd.hornCd -= DT; if (!this.gid || !sd.s) sd.sty = Math.min(1, sd.sty + DT / 40 * (fast > 1 ? 1.4 : 1));
       for (const q of sd.H) { if (this.get(q.eid)) q.abl = Math.min(1, q.abl + DT / 24 * sd.abm * (fast > 1 ? 1.4 : 1)); else if ((q.t -= DT) <= 0) { const p = POSTS[q.h.post] || POSTS[2], h = this.hero(sd.s, q, p[0], p[1]); h.spawn = .6; this.ev.push({ e: 'back', s: sd.s, x: h.x, y: h.y }); } }
       for (const q of sd.L) if (q.cd > 0 && this.get(q.eid)) q.cd -= DT * (fast > 1 ? 1.3 : 1);
       if (sd.auto && (sd.at -= DT) <= 0) this.autoCast(sd);
@@ -374,6 +392,7 @@ export class Sim {
   autoCast(sd) {
     const s = sd.s, a = sd.c.ai; sd.at = a ? 1.6 - a : .5;
     sd.H.forEach((q, i) => { const h = this.get(q.eid); if (!h || q.abl < 1) return; const n = this.foes(s, h.x, h.y, 5.5).length; if (h.k === 'hatim' ? sd.water < 6 : n > 2 || (n > 0 && sd.at > .4 && this.rnd() < .3)) this.cmd({ c: 'abl', s, i }); });
+    if (sd.sty >= 1) { let n = 0; for (const e of this.E) if (e.s === s && !e.st && !e.dead && this.foes(s, e.x, e.y, 4).length > 1 && ++n > 3) break; if (n > 3 || (this.gid && n)) this.cmd({ c: 'sty', s }); if (this.over) return; }
     sd.L.forEach((q, i) => {
       if (q.cd > 0 || !this.get(q.eid) || this.over) return; const f = SHELLS[q.k]; let b = null, bv = 2.4;
       for (const e of this.E) { if (e.dead || e.trap || (f.friendly ? e.s !== s || e.st || (q.k === 'banner' ? !e.tgt : e.hp > e.max * .7) : e.s === s) || (this.tick + e.id) % 3) continue; let v = 0; if (f.friendly) v = this.mates(s, e.x, e.y, f.r).length * .8; else { for (const z of this.foes(s, e.x, e.y, f.r)) v += z.st ? (q.k === 'rock' ? (z.fort ? 5 : 2) : 0) : z.r > .5 ? 2 : 1; } if (v > bv) { bv = v; b = e; } }

@@ -1,0 +1,5 @@
+// يقارن الأساليب ببعضها: نفس الجيش عند الطرفين، والفرق في الأسلوب فقط
+import { Sim, cleanSide } from '../js/sim.js'; import { raider } from '../js/gen.js'; import { DOCTRINES } from '../js/data.js';
+const K = Object.keys(DOCTRINES), N = +process.argv[2] || 12, W = Object.fromEntries(K.map(k => [k, [0, 0]])), use = {}; let ms = 0;
+for (let i = 0; i < K.length; i++) for (let j = i + 1; j < K.length; j++) for (let n = 0; n < N; n++) { const st = 6 + n * 5 % 25, sd = d => { const s = cleanSide({ ...raider(n * 13 + 4, st), doctrine: d }, 5); s.ai = .85; s.gain = 1; return s; }, f = n % 2, a = f ? K[j] : K[i], b = f ? K[i] : K[j], t = Date.now(), s = new Sim({ seed: n + 1, sides: [sd(a), sd(b)], fair: 1 }); while (!s.over) { s.step(); for (const e of s.ev) if (e.e === 'sty') use[e.k] = (use[e.k] || 0) + 1; s.ev.length = 0; } ms += Date.now() - t; const w = s.over.w; W[a][1]++; W[b][1]++; if (w < 0) { W[a][0] += .5; W[b][0] += .5; } else W[w ? b : a][0]++; }
+for (const k of K) console.log(k, (W[k][0] / W[k][1] * 100).toFixed(0) + '%', 'ضربات/معركة', ((use[k] || 0) / W[k][1]).toFixed(1)); console.log('ms', (ms / (N * 28)) | 0);

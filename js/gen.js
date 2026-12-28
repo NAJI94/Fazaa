@@ -2,7 +2,9 @@
 import { UNITS, HEROES, DOCTRINES, REGIONS, SHELLS, BOTS, DECK, COLS, ROWS, POSTS, GOALS, RARE, slotsAt } from './data.js';
 export function rng(seed) { let a = seed | 0; return () => { let t = a = (a + 0x6D2B79F5) | 0; t = Math.imul(t ^ t >>> 15, 1 | t); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 export const pickN = (a, n, r) => { a = [...a]; const o = []; while (o.length < n && a.length) o.push(a.splice(Math.floor(r() * a.length), 1)[0]); return o; };
-const SHAPE = { qalb: (c, r) => Math.abs(c - 3) * .9 + r * .8 + (r === 0 && c % 2 ? .3 : 0), kamasha: (c, r) => -Math.abs(c - 3) * 1.1 + r * .8, hilal: (c, r) => Math.abs(r - (2.4 - Math.abs(c - 3) * .8)) * 1.4 + r * .15, karr: (c, r) => (c + r) % 2 * 3 + r * .7, sadd: (c, r) => r * 2.2 + Math.abs(c - 3) * .15 };
+// أساليب الخصوم تتوسع مع المراحل
+const docAt = (r, n) => { const l = Object.keys(DOCTRINES).filter(k => n > DOCTRINES[k].at); return l[Math.floor(r() * l.length)]; };
+export const SHAPE = { qalb: (c, r) => Math.abs(c - 3) * .9 + r * .8 + (r === 0 && c % 2 ? .3 : 0), kamasha: (c, r) => -Math.abs(c - 3) * 1.1 + r * .8, hilal: (c, r) => Math.abs(r - (2.4 - Math.abs(c - 3) * .8)) * 1.4 + r * .15, karr: (c, r) => (c + r) % 2 * 3 + r * .7, sadd: (c, r) => r * 2.2 + Math.abs(c - 3) * .15, nasr: (c, r) => Math.abs(r - Math.abs(c - 3)) * 1.3 + r * .2, raml: (c, r) => (c * 2 + r * 3) % 5 * .8 + r * .4, nar: (c, r) => Math.abs(Math.max(Math.abs(c - 3) * .8, Math.abs(r - 2)) - 2) * 1.5 + r * .1 };
 export function cellsFor(doc, n) { const l = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) l.push({ c, r, v: SHAPE[doc](c, r) }); return l.sort((a, b) => a.v - b.v || a.r - b.r || a.c - b.c).slice(0, n).sort((a, b) => a.r - b.r || Math.abs(a.c - 3) - Math.abs(b.c - 3)); }
 const depth = k => { const u = UNITS[k]; return !u ? 1.5 : u.heal || u.min ? 4 : u.rg > 3 ? 3 : u.hp > 1500 ? 0 : u.sneak || u.sp > 2 ? 1 : 1.2; };
 export function layout(list, doc) { const cs = cellsFor(doc, Math.min(35, list.length)); return [...list].sort((a, b) => depth(a.id) - depth(b.id) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).slice(0, cs.length).map((u, i) => ({ ...u, c: cs[i].c, r: cs[i].r })); }
@@ -32,7 +34,7 @@ const PLAN = [['siege', 'siege', 'well', 'few', 'air', 'kill'], ['siege', 'survi
 export const rankOf = p => { let b = 1; for (let s = 1; s <= 32; s++) { const m = Math.pow(1.16, llvAt(s) - 1); if (Math.min(35, 8 + s * .95) * 350 * m * m <= p) b = s; } return b; };
 export function stage(n) { // n يبدأ من 1
   const R = REGIONS[Math.floor((n - 1) / 6)], i = (n - 1) % 6, r = rng(n * 7919 + 13), boss = i === 5, llv = llvAt(n), lv = Math.min(9, 1 + Math.floor(n * .22)); const deck = pickN(R.pool, DECK, r); while (deck.length < DECK) deck.push(['spear', 'sword', 'archer', 'shield', 'saluqi', 'horse'].find(k => !deck.includes(k)));
-  const doc = Object.keys(DOCTRINES)[Math.floor(r() * 5)], slots = Math.min(35, 8 + Math.round(n * 1.15)), lvs = {}; for (const k in UNITS) lvs[k] = lv * 2 - 1;
+  const doc = docAt(r, n), slots = Math.min(35, 8 + Math.round(n * 1.15)), lvs = {}; for (const k in UNITS) lvs[k] = lv * 2 - 1;
   const goal = PLAN[Math.floor((n - 1) / 6)][i], GS = { siege: n > 18 ? .92 : 1.05, kill: .85, survive: n > 24 ? .78 : 1.12, well: 1.1, nodep: n > 18 ? .72 : .95, few: n > 20 ? .2 : .6, air: .95, fast: n > 18 ? .7 : .95 }[goal], pool = goal === 'air' ? (n > 12 ? ['falcons', 'rukh', 'seadrake', 'falcons', 'archer'] : ['falcons', 'falcons', 'archer', 'falcons', 'spear']) : R.pool;
   let plan = foeLine(pool, Math.max(6, Math.round(slots * GS)), llv, doc, r, n > 4 && !boss && goal !== 'survive' ? pickN(n > 14 ? ['btower', 'bwall', 'bcannon', 'bsand', 'bbal', 'bfire'] : ['btower', 'bwall', 'bcannon', 'bsand'], n > 14 ? 3 : 1, r) : []);
   if (boss) { plan = plan.filter(p => !(p.c === 3 && p.r === 1)); plan.push({ id: R.boss, c: 3, r: 1, lv: Math.max(1, Math.round(llv - (n === 12 || n === 30 ? 1 : 0))), boss: 1 }); }
@@ -41,7 +43,7 @@ export function stage(n) { // n يبدأ من 1
 }
 // خصم بقوة قريبة من قوتك. st: مرحلة الحملة المكافئة
 export function bot(seed, st) {
-  const r = rng(seed); st = Math.max(1, Math.min(32, st)); const all = Object.keys(UNITS).filter(k => st > [0, 0, 4, 9, 15][RARE(k)]), pool = pickN(all, 9, r), deck = pool.slice(0, DECK), doc = Object.keys(DOCTRINES)[Math.floor(r() * 5)], lv = Math.max(1, Math.min(10, Math.round(1 + st * .24))), lvs = {}; for (const k in UNITS) lvs[k] = lv * 2 - 1;
+  const r = rng(seed); st = Math.max(1, Math.min(32, st)); const all = Object.keys(UNITS).filter(k => st > [0, 0, 4, 9, 15][RARE(k)]), pool = pickN(all, 9, r), deck = pool.slice(0, DECK), doc = docAt(r, st), lv = Math.max(1, Math.min(10, Math.round(1 + st * .24))), lvs = {}; for (const k in UNITS) lvs[k] = lv * 2 - 1;
   return { name: BOTS[Math.floor(r() * BOTS.length)], deck, lv: lvs, heroes: twoHeroes(pickN(Object.keys(HEROES).slice(0, 6 + Math.floor(st / 2.2)), 2, r), lv, r), shells: shellsN(st > 15 ? 3 : st > 5 ? 2 : 1, r), doctrine: doc, guard: true, fort: lv, ai: Math.min(1, .2 + st * .026), gain: .75 + st * .009, plan: foeLine(pool, Math.min(35, Math.round(8 + st * .95)), llvAt(st), doc, r, pickN(['btower', 'bcannon', 'bwall', 'bwall', 'bsand', ...(st > 14 ? ['bbal', 'bfire'] : [])], 2, r)) };
 }
 // إعداد معركة المرحلة حسب هدفها
