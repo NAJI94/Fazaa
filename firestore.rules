@@ -2,8 +2,8 @@ rules_version = '2';
 // قواعد لعبة فزعة. الصقها في Firebase Console ثم Firestore ثم Rules ثم Publish
 service cloud.firestore {
   match /databases/{database}/documents {
-    // رقم حساب المدير من Authentication ثم Users. غيّره إلى رقمك قبل Publish
-    function admin() { return request.auth != null && request.auth.uid == 'ADMIN_UID'; }
+    // رقم حساب المدير من Authentication ثم Users.
+    function admin() { return request.auth != null && request.auth.uid == 'imAt6TSfwOV8veHQu9nJpUwrWwX2'; }
     function me() { return request.auth != null; }
     function free() { return me() && !exists(/databases/$(database)/documents/bans/$(request.auth.uid)); }
     function uid() { return request.auth.uid; }
