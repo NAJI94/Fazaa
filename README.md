@@ -8,12 +8,18 @@
 
 ## ربط اللاعبين (التصنيفات والعشائر وخصوم القائمة)
 اللعبة تعمل بدون هذه الخطوة، لكن الأقسام التي تجمع لاعبين تبقى مغلقة. القتال المباشر لا يحتاجها.
-1. افتح `console.firebase.google.com` وأنشئ مشروعًا على الخطة المجانية Spark.
-2. ‏Authentication ثم Sign-in method: فعّل Anonymous.
-3. ‏Authentication ثم Settings ثم Authorized domains: أضف نطاق موقعك، مثل `naji94.github.io`.
-4. ‏Firestore Database: أنشئ قاعدة بوضع Production.
-5. تبويب Rules: الصق محتوى `firestore.rules` ثم Publish.
+1. افتح `console.firebase.google.com` وأنشئ مشروعًا جديدًا على الخطة المجانية Spark.
+2. ‏Security ثم Authentication ثم Sign-in method: فعّل Anonymous، وفعّل Email/Password.
+3. ‏Authentication ثم Users ثم Add user: أضف بريدك وكلمة سر قوية لحساب المدير، وانسخ User UID.
+4. ‏Authentication ثم Settings ثم Authorized domains: أضف نطاق موقعك، مثل `naji94.github.io`.
+5. ‏Databases & Storage ثم Firestore: أنشئ قاعدة بوضع Production.
 6. إعدادات المشروع ثم Web app: انسخ `apiKey` و`authDomain` و`projectId` و`appId` إلى `js/config.js`. هذه القيم ليست سرية.
+7. ضع User UID مكان `ADMIN_UID` في `firestore.rules`، ثم الصق الملف كاملًا في Firestore ثم Rules واضغط Publish.
+
+## إدارة اللعبة
+افتح الإعدادات من ملفك، واضغط رقم الإصدار أسفل النافذة خمس مرات، ثم ادخل بحساب المدير. بعدها يظهر التاج أعلى الشاشة على جهازك فقط. الحماية في `firestore.rules`: الخادم يرفض أي حساب غير `ADMIN_UID`، حتى لو وصل أحد إلى صفحة الدخول.
+
+البيانات: `cfg/main` للإعلان والهدية والذهب المضاعف والإيقاف، `edits/{uid}` لتعديل لاعب، `bans/{uid}` للإيقاف، `saves/{uid}` لنسخة التقدّم، و`log` لسجل الإدارة.
 
 النتائج يرسلها جهاز اللاعب، والقواعد تمنع تعديل بيانات غيره وتضع سقفًا للأرقام، لكنها لا تمنع الغش كليًا.
 
@@ -29,6 +35,7 @@
 | `js/social.js` | الساحة والتذاكر والعملاق اليومي والتصنيفات والعشيرة والملف |
 | `js/cloud.js`، `js/config.js` | الاتصال بقاعدة البيانات وإعداداتها |
 | `firestore.rules` | قواعد حماية قاعدة البيانات |
+| `js/admin.js` | قسم إدارة اللعبة |
 | `js/audio.js` | الموسيقى والأصوات، مولّدة بالكود |
 | `js/main.js`، `js/save.js` | الواجهة والحفظ |
 | `tools/balance.mjs` | فحص صعوبة الحملة والساحة والمباشر |

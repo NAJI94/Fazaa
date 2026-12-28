@@ -61,3 +61,13 @@ const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).repla
 export function code() { const d = side(S.def, true); return b64(JSON.stringify([3, d.name, d.deck, d.deck.map(k => d.lv[k]), d.heroes.map(h => [h.id, h.lv, h.post, h.mode]), d.shells.map(q => [q.k, q.site]), d.doctrine, d.plan.map(c => [c.id, c.c, c.r, c.lv]), d.fort])); }
 export function decode(t) { try { t = String(t).trim(); const m = t.match(/#d=([\w-]+)/); if (m) t = m[1]; if (t.length > 6000) return null; const a = JSON.parse(un(t)); if (!Array.isArray(a) || a[0] !== 3) return null; const lv = {}; a[2].forEach((k, i) => lv[k] = a[3][i]); const s = cleanSide({ name: a[1], deck: a[2], lv, heroes: a[4].map(h => ({ id: h[0], lv: h[1], post: h[2], mode: h[3] })), shells: a[5].map(q => ({ k: q[0], site: q[1] })), doctrine: a[6], plan: a[7].map(c => ({ id: c[0], c: c[1], r: c[2], lv: c[3] })), guard: true, fort: a[8] }); s.ai = .7; s.gain = 1; return s; } catch { return null; } }
 export const exportAll = () => b64(JSON.stringify(S)); export function importAll(t) { try { const o = JSON.parse(un(String(t).trim())); if (![1, 2].includes(o.v) || !Array.isArray(o.plans) || o.plans.length !== 3 || typeof o.g !== 'number') return false; localStorage.setItem(KEY, JSON.stringify(o)); return true; } catch { return false; } }
+
+// تعديل من الإدارة: يُطبّق مرة واحدة فقط
+export function applyEdit(e, tk) {
+  if (!e || !e.id || e.id === S.ack) return null; const out = [], n = v => Math.round(+v || 0);
+  if (e.load) { try { const o = JSON.parse(e.load); if (o.v === 2 && o.T && o.plans) { localStorage.setItem(KEY, JSON.stringify({ ...o, ack: e.id, adm: S.adm })); return { reload: 1 }; } } catch {} }
+  if (e.name) S.name = String(e.name).replace(/[<>&"'`]/g, '').slice(0, 14); S.g = Math.max(0, S.g + n(e.g)); S.p = Math.max(0, S.p + n(e.p)); if (n(e.tk)) tk(n(e.tk)); if (e.tr != null) S.tr = Math.max(0, n(e.tr)); if (e.live != null) S.live = Math.max(0, n(e.live));
+  for (const q of e.give || []) { const [t, k] = String(q.c).split(':'), c = Math.max(1, Math.min(50, n(q.n))); if (t === 'c') out.push(...chest(c, +k ? 1 : 0)); else if (t === 's') { if (SHELLS[k] && !has(k)) { S.shells.push(k); out.push({ k, q: 1, nw: 1 }); } } else if (UNITS[k] || HEROES[k]) { const nw = !has(k); give(k, c, t === 'w' && !!UNITS[k]); out.push({ k, q: c, w: t === 'w', L: recruit(S.stage), nw }); } }
+  if (e.stage) { S.stage = Math.max(1, Math.min(31, n(e.stage))); for (let i = 1; i < S.stage; i++) for (const c of UNLOCK[i] || []) if (!has(c.slice(2))) unlock(c); }
+  S.ack = e.id; fix(); save(); return { loot: out };
+}
