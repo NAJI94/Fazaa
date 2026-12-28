@@ -97,6 +97,6 @@ export function init(X) {
     gzadd(v) { const L = v[0] === 'u' && UNITS[v.slice(2)] ? Z.L : 0, q = Z.items.find(q => q.c === v && (q.L || 0) === L); if (q) q.n = Math.min(v[0] === 's' ? 1 : 50, q.n + 1); else if (Z.items.length >= 20) return toast('الحد 20 نوع في الهدية'); else Z.items.push({ c: v, n: v[0] === 'c' ? 5 : 1, L }); render(true); },
     gzn(v) { const [i, d] = v.split(',').map(Number), q = Z.items[i]; if (!q) return; q.n += d; if (q.n < 1) Z.items.splice(i, 1); else q.n = Math.min(q.c[0] === 's' ? 1 : 50, q.n); render(true); }, gzgo: review,
     gzoff(v) { const c = N.net.cfg || {}; cfg({ gifts: (c.gifts || []).filter(f => f.id !== v), gift: c.gift && c.gift.id !== v ? c.gift : null }, 'أوقف هدية الجميع', 'وقّفنا الهدية'); },
-    adgold(v) { cfg(+v ? { goldTo: dayId() + +v - 1 } : { goldTo: null }, +v ? `ذهب مضاعف ${v} يوم` : 'أوقف الذهب المضاعف', 'حفظنا'); }, adlock() { const on = !(N.net.cfg || {}).lock; cfg({ lock: on ? 1 : null }, on ? 'وقّف الأقسام الجماعية' : 'فتح الأقسام الجماعية', on ? 'وقّفنا الأقسام' : 'فتحنا الأقسام'); },
+    adgold(v) { cfg(+v ? { goldTo: dayId() + +v - 1 } : { goldTo: null }, +v ? `ذهب مضاعف ${cn(+v, 'd')}` : 'أوقف الذهب المضاعف', 'حفظنا'); }, adlock() { const on = !(N.net.cfg || {}).lock; cfg({ lock: on ? 1 : null }, on ? 'وقّف الأقسام الجماعية' : 'فتح الأقسام الجماعية', on ? 'وقّفنا الأقسام' : 'فتحنا الأقسام'); },
   } };
 }

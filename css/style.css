@@ -184,3 +184,8 @@ input,textarea{width:100%;background:var(--deep);border:2px solid #a5583f;border
 @media(max-height:700px){.pre{gap:6px}.pre .note{display:none}.pre .goal{padding:6px 11px}.pre .goal b{font-size:15px}.pre .goal span,.pre p{font-size:12.5px;line-height:1.4}.pre .li{padding:4px 8px}.pre .li img{width:40px;height:40px}.ppk>button{min-height:44px}.ppk img{height:44px}.pre .btn{white-space:nowrap;min-height:46px}}
 @media(max-height:580px) and (min-width:640px){.pre .li{display:none}.ppk>button{min-height:40px}.ppk img{height:40px;width:48px}}
 @media(min-height:581px){.acts{position:relative}}
+
+/* نافذة النتيجة: تتمرّر إذا كثرت الجوائز، والأزرار تبقى ظاهرة */
+#dlg{padding:calc(12px + var(--st)) 16px calc(12px + var(--sb))}.box{max-height:100%;overflow-y:auto;overscroll-behavior:contain}.box>.row:last-child{position:sticky;bottom:-22px;margin:0 -18px -22px;padding:10px 18px 20px;background:var(--wine2)}
+.box .loot{display:grid;grid-template-columns:1fr 1fr}.box .loot>div{padding:6px 8px;min-width:0}.box .loot>div:not(.lc){justify-content:center}.box .lc span{min-width:0;font-size:13px}.box .loot>div:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;min-width:50%}
+@media(max-height:700px){.box{gap:9px;padding-top:12px}.box .stars img{width:58px;height:58px}.box .stars img:nth-child(2){width:70px;height:70px}.box h2{font-size:34px!important}.box .row .btn{white-space:nowrap}}

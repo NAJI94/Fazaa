@@ -12,9 +12,11 @@ function migrate(o) { // من النسخة الأولى: المستويات وا
   for (const k in o.heroes || {}) if (HEROES[k]) { const L = o.heroes[k].lv || 1; n.H[k] = cum(Math.min(10, L)) + Math.floor((o.heroes[k].sh || 0) / 3); n.hlv[k] = Math.min(10, L); }
   S = n; for (let i = 1; i < n.stage; i++) for (const c of UNLOCK[i] || []) unlock(c); [...n.plans, n.def].forEach(p => { p.cells = bestLine(n.Q, slotsAt(n.stage), p.doctrine, p === n.def ? ['btower', 'bwall'] : []); }); n.tasks = []; n.day = 0; return n;
 }
+// يوم جديد: مهام وهدية جديدة. يُستدعى أيضًا واللعبة مفتوحة، لأن النسخة المثبّتة تبقى مفتوحة أيامًا
+export function daily() { if (S.day === today() && S.tasks.length > 3) return false; const y = new Date(); y.setDate(y.getDate() - 1); const yd = y.getFullYear() * 10000 + (y.getMonth() + 1) * 100 + y.getDate(); if (S.day !== yd && S.day) S.streak = 0; S.day = today(); S.got = 0; S.all = 0; S.beat = []; const r = rng(today() ^ S.seed), pool = [...TASKS], out = []; while (out.length < 4) { const t = pool.splice(Math.floor(r() * pool.length), 1)[0]; if (!out.some(q => TASKS[q.i].k === t.k)) out.push({ i: TASKS.indexOf(t), c: 0, d: 0 }); } S.tasks = out;  return true; }
 export function load() {
   S = fresh(); try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.v === 2) { if (!o.W) { o.W = {}; for (const k in o.T) if (UNITS[k]) { const L = (o.lv || {})[k] || 1; o.W[k] = cumWar(L) + Math.max(0, o.T[k] - cum(L)); } } if (!o.Q) toQ(o); Object.assign(S, o); } else if (o && o.v === 1) S = migrate(o); } catch {}
-  if (S.day !== today() || S.tasks.length < 4) { const y = new Date(); y.setDate(y.getDate() - 1); const yd = y.getFullYear() * 10000 + (y.getMonth() + 1) * 100 + y.getDate(); if (S.day !== yd && S.day) S.streak = 0; S.day = today(); S.got = 0; S.all = 0; S.beat = []; const r = rng(today() ^ S.seed), pool = [...TASKS], out = []; while (out.length < 4) { const t = pool.splice(Math.floor(r() * pool.length), 1)[0]; if (!out.some(q => TASKS[q.i].k === t.k)) out.push({ i: TASKS.indexOf(t), c: 0, d: 0 }); } S.tasks = out; } for (let i = 1; i < S.stage; i++) for (const c of UNLOCK[i] || []) if (!has(c.slice(2))) unlock(c); fix(); save();
+  try { rev = +localStorage.getItem(RKEY) || 0; } catch {} daily(); for (let i = 1; i < S.stage; i++) for (const c of UNLOCK[i] || []) if (!has(c.slice(2))) unlock(c); fix(); save();
 }
 // من النسخة الرابعة: المربعات كانت أعداد بطاقات، والآن فرق لها مستوى ثابت
 function toQ(o) { o.Q = {}; const main = (o.plans || [])[o.cur || 0] || { cells: [] }; for (const k in o.T) if (UNITS[k]) { const z = o.Q[k] = Z10(); let left = o.T[k]; for (const c of main.cells) if (c.id === k && c.n <= left) { z[lvOfCards(c.n) - 1]++; left -= c.n; } z[0] += left; o.T[k] = 1; } for (const p of [...(o.plans || []), o.def]) if (p) for (const c of p.cells) { c.lv = UNITS[c.id] ? lvOfCards(c.n || 1) : 1; delete c.n; } }
@@ -41,7 +43,10 @@ export function mergeMany(o) { const r = mergePlan(o); if (!r.steps.length) retu
 export function preview(p, Q) { const old = S.Q; S.Q = Q; try { return settle(JSON.parse(JSON.stringify(p))); } finally { S.Q = old; } }
 // يضبط الخطط: لا فرقة في الميدان إلا وهي عندك
 export function fix() { if (!S.plans[S.cur]) S.cur = 0; eachPlan(p => { if (!styleOpen(p.doctrine)) p.doctrine = 'qalb'; p.heroes.forEach((h, i) => { h.mode = h.mode || 'a'; if (!(h.post >= 0 && h.post < 5)) h.post = 1 + i; }); for (const c of p.cells) c.lv = UNITS[c.id] ? Math.max(1, Math.min(10, c.lv | 0)) : 1; settle(p); if (!p.deck.every(k => UNITS[k] && S.T[k])) p.deck = [...PRESETDECK]; if (p.sv == null) p.sv = snap(p); }); }
-export function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+// رقم النسخة يمنع نافذة قديمة من الكتابة فوق تقدّم أحدث من نافذة ثانية
+const RKEY = KEY + 'r'; let rev = 0; const put = t => { localStorage.setItem(KEY, t); localStorage.setItem(RKEY, rev + 1); };
+export const stale = () => { try { return (+localStorage.getItem(RKEY) || 0) > rev; } catch { return false; } };
+export function save() { if (stale()) return false; try { const t = JSON.stringify(S); if (t !== localStorage.getItem(KEY)) { put(t); rev++; } } catch {} return true; }
 export function track(k, n = 1) { if (!n) return; for (const t of S.tasks) if (TASKS[t.i].k === k) t.c = Math.min(TASKS[t.i].n, t.c + n); save(); }
 export const claimable = () => S.tasks.filter(t => !t.d && t.c >= TASKS[t.i].n).length + (S.got ? 0 : 1) + (!S.all && S.tasks.every(t => t.d) ? 1 : 0);
 export const streakPrize = () => STREAK[S.streak % 7]; export const freeLeft = () => Math.max(0, S.freeAt + CHESTS.free.every - Date.now());
@@ -69,7 +74,7 @@ export const myRank = () => rankOf(linePower(S.plans[S.cur].cells.map(c => ({ id
 const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), un = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
 export function code() { const d = side(S.def, true); return b64(JSON.stringify([3, d.name, d.deck, d.deck.map(k => d.lv[k]), d.heroes.map(h => [h.id, h.lv, h.post, h.mode]), d.shells.map(q => [q.k, q.site]), d.doctrine, d.plan.map(c => [c.id, c.c, c.r, c.lv]), d.fort])); }
 export function decode(t) { try { t = String(t).trim(); const m = t.match(/#d=([\w-]+)/); if (m) t = m[1]; if (t.length > 6000) return null; const a = JSON.parse(un(t)); if (!Array.isArray(a) || a[0] !== 3) return null; const lv = {}; a[2].forEach((k, i) => lv[k] = a[3][i]); const s = cleanSide({ name: a[1], deck: a[2], lv, heroes: a[4].map(h => ({ id: h[0], lv: h[1], post: h[2], mode: h[3] })), shells: a[5].map(q => ({ k: q[0], site: q[1] })), doctrine: a[6], plan: a[7].map(c => ({ id: c[0], c: c[1], r: c[2], lv: c[3] })), guard: true, fort: a[8] }); s.ai = .7; s.gain = 1; return s; } catch { return null; } }
-export const exportAll = () => b64(JSON.stringify(S)); export function importAll(t) { try { const o = JSON.parse(un(String(t).trim())); if (![1, 2].includes(o.v) || !Array.isArray(o.plans) || o.plans.length < 3 || o.plans.length > PLANMAX || typeof o.g !== 'number') return false; localStorage.setItem(KEY, JSON.stringify(o)); return true; } catch { return false; } }
+export const exportAll = () => b64(JSON.stringify(S)); export function importAll(t) { try { const o = JSON.parse(un(String(t).trim())); if (![1, 2].includes(o.v) || !Array.isArray(o.plans) || o.plans.length < 3 || o.plans.length > PLANMAX || typeof o.g !== 'number') return false; put(JSON.stringify(o)); return true; } catch { return false; } }
 
 // ---- الهدايا والتعديل من الإدارة. كل جزء له رقم ويُطبّق مرة واحدة فقط ----
 const int = v => Math.round(+v || 0);
@@ -81,7 +86,7 @@ export const seen = id => id === S.ack || (S.acks || []).includes(id), mark = id
 export function applyEdit(doc, tk) {
   const L = !doc ? [] : (doc.q || [doc]).filter(e => e && e.id && !seen(e.id)); if (!L.length) return null; const r = { g: 0, p: 0, tk: 0, msg: [], loot: [], stage: 0 };
   for (const e of L) {
-    if (e.load) { mark(e.id); try { const o = JSON.parse(e.load); if (o.v === 2 && o.T && o.plans) { localStorage.setItem(KEY, JSON.stringify({ ...o, ack: S.ack, acks: S.acks, adm: S.adm })); return { reload: 1 }; } } catch {} continue; }
+    if (e.load) { mark(e.id); try { const o = JSON.parse(e.load); if (o.v === 2 && o.T && o.plans) { put(JSON.stringify({ ...o, ack: S.ack, acks: S.acks, adm: S.adm })); return { reload: 1 }; } } catch {} continue; }
     if (e.name) S.name = String(e.name).replace(/[<>&"'`]/g, '').slice(0, 14); const g = int(e.g), p = int(e.p), t = int(e.tk); S.g = Math.max(0, S.g + g); S.p = Math.max(0, S.p + p); if (t) tk(t); r.g += g; r.p += p; r.tk += t; if (e.tr != null) S.tr = Math.max(0, int(e.tr)); if (e.live != null) S.live = Math.max(0, int(e.live));
     r.loot.push(...gifts(e.give)); if (e.stage) { S.stage = Math.max(1, Math.min(31, int(e.stage))); for (let i = 1; i < S.stage; i++) for (const c of UNLOCK[i] || []) if (!has(c.slice(2))) unlock(c); r.stage = S.stage; } if (e.msg) r.msg.push(String(e.msg)); mark(e.id);
   } fix(); save(); return r;
