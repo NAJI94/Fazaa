@@ -4,7 +4,7 @@
 <body><h1>فحص اتصال فزعة</h1><p>يجرّب الدخول والحفظ والعشائر، ويتأكد أن الخادم يرفض الممنوع. يترك لاعبًا اسمه «فحص» تحذفه من الإدارة.</p><button id="go">ابدأ الفحص</button><ul id="l"></ul><h2 id="r"></h2>
 <script type="module">
 // يفحص قواعد Firestore الحقيقية بلاعبين مجهولين: الأول بدوال اللعبة نفسها، والثاني بأوامر مباشرة
-import * as N from '../js/cloud.js'; import { FIREBASE } from '../js/config.js'; import * as F from '../vendor/firebase.js';
+import { FIREBASE } from '../js/config.js'; import * as F from '../vendor/firebase.js'; const N = await import('../js/cloud.js?t=' + Date.now());
 const $ = s => document.querySelector(s); let bad = 0, n = 0;
 const row = (ok, t, e) => { n++; if (!ok) bad++; const li = document.createElement('li'); li.className = ok ? 'ok' : 'no'; li.textContent = t; if (e) { const s = document.createElement('small'); s.textContent = e; li.append(s); } $('#l').append(li); };
 const yes = async (t, f) => { try { const v = await f(); row(v !== false, t, v === false ? 'unexpected value' : ''); } catch (e) { row(false, t, e.code || e.message); } }, deny = async (t, f) => { try { await f(); row(false, 'مرّ وهو ممنوع: ' + t); } catch (e) { row(/permission/.test(e.code), 'مرفوض: ' + t, /permission/.test(e.code) ? '' : e.code || e.message); } };
