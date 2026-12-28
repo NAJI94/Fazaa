@@ -10,7 +10,7 @@ const fauth = (F, app) => F.initializeAuth(app, { persistence: [F.indexedDBLocal
 async function drvFire() { const F = await import('../vendor/firebase.js'), app = F.initializeApp(FIREBASE), au = fauth(F, app); await au.authStateReady(); if (!au.currentUser) await F.signInAnonymously(au); return fapi(F, F.getFirestore(app), au.currentUser.uid); }
 export async function connect() {
   const has = window.claude && typeof window.claude.use === 'function'; if (!has && !FIREBASE.apiKey && !window.FAZAA_DB) { net.state = 'off'; return tell(); }
-  net.state = 'wait'; tell(); try { D = window.FAZAA_DB ? window.FAZAA_DB : has ? await T(drvClaude(), 65000) : await T(drvFire(), 20000); if (!D) throw new Error('none'); net.uid = D.uid; await pull(true); } catch (e) { net.on = false; net.state = 'err'; } tell();
+  net.state = 'wait'; tell(); try { D = window.FAZAA_DB ? window.FAZAA_DB : has ? await T(drvClaude(), 65000) : await T(drvFire(), 20000); if (!D) throw new Error('none'); net.uid = D.uid; await pull(true); } catch (e) { net.on = false; net.state = 'err'; net.err = String(e.code || e.message); } tell();
 }
 // ما ترسله الإدارة: الإعدادات العامة، وإيقاف الحساب، وتعديل خاص باللاعب
 export async function pull(first) { if (!D) return; const q = p => T(D.get(p)).catch(() => undefined), [c, b, e] = await Promise.all([q('cfg/main'), q('bans/' + D.uid), q('edits/' + D.uid)]); if (c !== undefined) net.cfg = c || {}; if (e !== undefined) net.edit = e; const was = net.state; net.state = b ? 'ban' : net.cfg.lock ? 'lock' : b === undefined && !first ? was : 'on'; net.on = net.state === 'on'; if (!first && was !== net.state) tell(); }
