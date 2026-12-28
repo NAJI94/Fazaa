@@ -47,6 +47,23 @@ export const UNITS = {
   elephant: { name: 'فيل الحرب', cost: 6, n: 1, hp: 4300, dmg: 260, as: 1.7, rg: .9, sp: .95, r: .85, splash: 1.7, push: .9, kind: 'وحش', desc: 'يدوس الصفوف ويدفعها، وفوقه مقاتل.' },
   dragon: { name: 'تنين النار', cost: 7, n: 1, hp: 2300, dmg: 235, as: 1.5, rg: 3, sp: 1.5, r: .75, air: 1, fly: 1, splash: 1.6, burn: 1, shot: 'fire', kind: 'أسطورة', desc: 'ينفث نارًا تحرق الأرض تحت الخصوم.' },
   seadrake: { name: 'تنين البحر', cost: 6, n: 1, hp: 2100, dmg: 175, as: 1.4, rg: 3, sp: 1.55, r: .7, air: 1, fly: 1, splash: 1.5, slow: 1, shot: 'ice', kind: 'أسطورة', desc: 'نَفَسه بارد يبطّئ كل من يصيبه.' },
+  miqla: { name: 'رامي المقلاع', cost: 2, n: 3, hp: 170, dmg: 46, as: 1.2, rg: 4.2, sp: 1.4, r: .32, air: 1, shot: 'rock', kind: 'جيش', desc: 'راعٍ يرمي الحصى بمقلاعه. رخيص ويصيب الطائر.' },
+  khanjar: { name: 'رامي الخناجر', cost: 2, n: 2, hp: 280, dmg: 96, as: 1, rg: 2.6, sp: 1.6, r: .33, air: 1, shot: 'arrow', kind: 'جيش', desc: 'يقترب خطوتين ويرمي خنجره بسرعة.' },
+  ghawwas: { name: 'غوّاص اللؤلؤ', cost: 3, n: 2, hp: 620, dmg: 118, as: .9, rg: .6, sp: 1.75, r: .35, leech: .2, kind: 'جيش', desc: 'طويل النفس. كل ضربة ترد له جزءًا من صحته.' },
+  wolf: { name: 'ذئاب الصحراء', cost: 3, n: 3, hp: 330, dmg: 82, as: .85, rg: .5, sp: 2.3, r: .36, sneak: 1, kind: 'وحش', desc: 'قطيع يلتف على الصفوف ويقصد الرماة.' },
+  tabbal: { name: 'طبّال الرزحة', cost: 3, n: 1, hp: 820, dmg: 70, as: 1.3, rg: .7, sp: 1.25, r: .4, drum: 1, kind: 'جيش', desc: 'إيقاعه يزيد ضرب من حوله 30%.' },
+  hyena: { name: 'ضباع الوادي', cost: 3, n: 3, hp: 400, dmg: 80, as: .95, rg: .5, sp: 1.95, r: .38, leech: .25, kind: 'وحش', desc: 'تعضّ وتستعيد صحتها من خصمها.' },
+  ostrich: { name: 'راكب النعام', cost: 3, n: 1, hp: 980, dmg: 190, as: 1.05, rg: .9, sp: 2.75, r: .48, mount: 1, charge: 1, kind: 'جيش', desc: 'أسرع راكب في الميدان، وطعنته الأولى مضاعفة.' },
+  tfaq: { name: 'راعي التفق', cost: 4, n: 1, hp: 520, dmg: 390, as: 2.7, rg: 6.8, sp: 1.15, r: .35, air: 1, shot: 'ball', kind: 'جيش', desc: 'بندقية عُمانية طويلة: طلقة بطيئة وثقيلة من بعيد.' },
+  warl: { name: 'ورل الرمال', cost: 4, n: 1, hp: 2300, dmg: 120, as: 1.2, rg: .8, sp: 1.3, r: .55, poison: 1, kind: 'وحش', desc: 'سحلية ضخمة، جلدها سميك وعضّتها مسمومة.' },
+  howdaj: { name: 'هودج الرماة', cost: 5, n: 1, hp: 2000, dmg: 118, as: 1.15, rg: 5.2, sp: 1.2, r: .65, air: 1, mount: 1, multi: 1, shot: 'arrow', kind: 'جيش', desc: 'هودج على جمل، يرمي هدفين في كل مرة.' },
+  cata: { name: 'فارس السرد', cost: 5, n: 1, hp: 2500, dmg: 245, as: 1.25, rg: .9, sp: 1.8, r: .6, mount: 1, charge: 1, arm: .88, kind: 'جيش', desc: 'فرس وفارس بدرع كامل، يخترق الصف ولا يقف.' },
+  ram: { name: 'كبش القلاع', cost: 5, n: 1, hp: 3700, dmg: 470, as: 2.3, rg: .8, sp: .85, r: .8, bld: 1, kind: 'جيش', desc: 'دبّابة حصار قديمة، جذعها المدبب يحطم الأسوار.' },
+  falaki: { name: 'المنجّم', cost: 5, n: 1, hp: 760, dmg: 185, as: 1.6, rg: 5.6, sp: 1.15, r: .36, air: 1, splash: 1.4, slow: 1, shot: 'light', kind: 'جيش', desc: 'يقرأ النجوم ويرمي نورًا يبطّئ المجموعات.' },
+  silat: { name: 'السعلاة', cost: 5, n: 1, hp: 1700, dmg: 245, as: 1, rg: .7, sp: 1.9, r: .42, hide: 5, leech: .3, kind: 'أسطورة', desc: 'تتخفّى ثم تهجم وتمتص صحة ضحيتها.' },
+  hamah: { name: 'الهامة', cost: 4, n: 1, hp: 1000, dmg: 190, as: 1.1, rg: .8, sp: 2.1, r: .5, air: 1, fly: 1, sneak: 1, kind: 'أسطورة', desc: 'بومة الثأر في حكايات العرب، تنقضّ على الرماة.' },
+  ifrit: { name: 'عفريت النار', cost: 6, n: 1, hp: 2500, dmg: 225, as: 1.4, rg: 2.8, sp: 1.35, r: .65, air: 1, splash: 1.5, burn: 1, shot: 'fire', kind: 'أسطورة', desc: 'خرج من فانوس قديم، ويرمي كرات لهب.' },
+  hayya: { name: 'حيّة الوادي', cost: 6, n: 1, hp: 3500, dmg: 235, as: 1.3, rg: 1.6, sp: 1.25, r: .75, splash: 1.3, poison: 1, kind: 'أسطورة', desc: 'أفعى هائلة تسمّم كل من يقترب منها.' },
 };
 // ميزة كل وحدة عند المستوى الخامس. والمستوى العاشر يزيد الصحة والضرب 20%
 export const PERKS = {
@@ -54,6 +71,8 @@ export const PERKS = {
   shield: [{ arm: .72 }, 'يصدّ 28% من الضرر'], horse: [{ arm: .85, sp: 1.1 }, 'درع للخيل وسرعة'], camel: [{ multi: 1 }, 'سهمان بدل سهم'], naft: [{ splash: 2.3 }, 'انفجار أوسع'], hakim: [{ dmg: 1.4 }, 'علاج أقوى 40%'], manj: [{ splash: 2 }, 'صخرة تتشظّى'], nasnas: [{ leech: .3 }, 'يمتص صحة خصمه'],
   himara: [{ stun: .5 }, 'رفستها تُفقد الوعي'], ghoul: [{ arm: .78 }, 'جلد غليظ'], duways: [{ leech: .3 }, 'تمتص صحة خصمها'], daryah: [{ splash: 2.3 }, 'موجة أوسع'], rukh: [{ hp: 1.25 }, 'صحة أعلى 25%'],
   leopard: [{ leech: .25 }, 'يمتص صحة فريسته'], falcons: [{ dmg: 1.25 }, 'انقضاض أقوى 25%'], oryx: [{ hp: 1.25 }, 'صحة أعلى 25%'], scorpion: [{ splash: 1.3 }, 'يلسع مجموعة'], lion: [{ dmg: 1.25 }, 'ضربة أقوى 25%'], elephant: [{ arm: .78 }, 'درع حديد'], dragon: [{ splash: 2.2 }, 'لهب أوسع'], seadrake: [{ splash: 2.1 }, 'صقيع أوسع'],
+  miqla: [{ stun: .3 }, 'حصاته تدوّخ خصمه'], khanjar: [{ dmg: 1.25 }, 'خنجر أقوى 25%'], ghawwas: [{ hp: 1.3 }, 'نَفَس أطول: صحة +30%'], wolf: [{ sp: 1.2, dmg: 1.1 }, 'أسرع وأشرس'], tabbal: [{ hp: 1.4 }, 'صحة أعلى 40%'], hyena: [{ arm: .82 }, 'جلد أقسى'], ostrich: [{ dmg: 1.25 }, 'طعنة أقوى 25%'], tfaq: [{ stun: .5 }, 'طلقته تشلّ الهدف'], warl: [{ arm: .75 }, 'يصدّ ربع الضرر'],
+  howdaj: [{ multi: 2 }, 'يصيب ثلاثة أهداف'], cata: [{ arm: .74 }, 'درع أسمك'], ram: [{ arm: .72 }, 'سقف جلد يصدّ 28%'], falaki: [{ splash: 2 }, 'نور أوسع'], silat: [{ dmg: 1.25 }, 'مخالب أقوى 25%'], hamah: [{ stun: .4 }, 'صرختها تشلّ'], ifrit: [{ splash: 2.1 }, 'لهب أوسع'], hayya: [{ splash: 1.9 }, 'ذيلها يصل أبعد'],
 };
 // القدرة الخاصة لجيش المربعات عند المستوى العاشر. cd ثواني بين كل تفعيل، و0 تعني دائمة
 export const ULT = {
@@ -61,6 +80,9 @@ export const ULT = {
   shield: ['درع الصف', 'يعطي من حوله درعًا', 9], horse: ['غارة الخيل', 'كل ضربة ثالثة تتضاعف ثلاث مرات', 0], camel: ['سهام الهجّانة', 'يصيب ثلاثة أهداف', 0], naft: ['بحر اللهب', 'ناره أوسع وتدوم أكثر', 0], hakim: ['ترياق', 'يعالج كل من حوله 25% دفعة واحدة', 10], manj: ['ثلاث صخور', 'يرمي ثلاثة أهداف', 0],
   nasnas: ['الانقسام', 'إذا مات خرج منه اثنان أصغر', 0], himara: ['رفسة الظهيرة', 'ترفس كل من حولها بعيدًا', 7], ghoul: ['غضب الغول', 'تحت نصف صحته يضرب بسرعة مضاعفة', 0], duways: ['الفتنة', 'تضم أحد الخصوم إلى جيشك', 11], daryah: ['مدّ البحر', 'موجة تدفع الخصوم وتبطّئهم', 8], rukh: ['انقضاض الرخ', 'ضربة بأربعة أضعاف على هدفه', 9],
   leopard: ['جرح نازف', 'ضربته تنزف أربع ثوانٍ', 0], falcons: ['عمى الريش', 'تشلّ من تحتها لحظة', 7], oryx: ['وثبة المها', 'كل خصم تهزمه يعيد لها 40% من صحتها', 0], scorpion: ['سمّ أخير', 'إذا مات ترك بركة سمّ', 0], lion: ['زئير الملك', 'يزيد ضرب جيشك القريب ويشلّ الخصوم', 9], elephant: ['دوس الفيل', 'يزلزل الأرض حوله', 7], dragon: ['جحيم', 'يفرش أرض الخصم نارًا', 8], seadrake: ['عصر الجليد', 'يجمّد مجموعة كاملة', 9],
+  // العنصر الرابع: القدرة تستخدم نفس محرّك قدرة جيش آخر
+  miqla: ['حفنة حصى', 'يصيب ثلاثة أهداف', 0, 'camel'], khanjar: ['خنجر نازف', 'ضربته تنزف أربع ثوانٍ', 0, 'leopard'], ghawwas: ['كنز البحر', 'إذا مات أعطاك قربة ماء ونصف', 0], wolf: ['عضّة القطيع', 'كل عضّة ثالثة بثلاثة أضعاف', 0, 'horse'], tabbal: ['رزحة النصر', 'يزيد ضرب القريبين ويربك الخصوم', 9, 'lion'], hyena: ['ضحكة الضباع', 'تزيد ضرب من حولها 30%', 8, 'saluqi'], ostrich: ['سباق الريح', 'كل ضربة ثالثة بثلاثة أضعاف', 0, 'horse'], tfaq: ['عين القنّاص', 'يعلّم هدفه فيتلقى ضررًا أكثر 50%', 7, 'falcon'], warl: ['جلد الصوّان', 'يرد 40% من ضرر من يضربه عن قرب', 0, 'spear'],
+  howdaj: ['قافلة السهام', 'سهام تمطر على هدفه', 8, 'archer'], cata: ['سنابك الحديد', 'يزلزل الأرض حوله', 7, 'elephant'], ram: ['الدكّة الكبرى', 'ضربة بأربعة أضعاف', 9, 'rukh'], falaki: ['كسوف', 'يجمّد مجموعة كاملة', 9, 'seadrake'], silat: ['وجه مستعار', 'تضم أحد الخصوم إلى جيشك', 11, 'duways'], hamah: ['نداء الثأر', 'تشلّ من تحتها لحظة', 7, 'falcons'], ifrit: ['فوهة النار', 'يفرش أرض الخصم نارًا', 8, 'dragon'], hayya: ['سمّ أخير', 'إذا ماتت تركت بركة سمّ', 0, 'scorpion'],
 };
 // أهداف المراحل: كل نوع يحتاج خطة مختلفة
 export const GOALS = {
@@ -85,7 +107,12 @@ export const GIANTS = [
 ];
 export const GTIME = 120, GPRIZE = [[2e4, 100, 0], [5e4, 200, 2], [1e5, 350, 4], [18e4, 550, 7], [3e5, 800, 10], [5e5, 1200, 16], [8e5, 1800, 25]];
 export const TICKETS = 24, TICKMS = 36e5;
-export const RARE = k => UNITS[k].kind === 'أسطورة' ? 3 : UNITS[k].cost >= 4 || UNITS[k].kind === 'وحش' ? 2 : 1;
+// فئات الندرة: 1 عادي، 2 نادر، 3 ملحمي، 4 أسطوري. تحدد فرصة ظهور البطاقة في المندوس
+export const RAR = [, { k: 'r1', n: 'عادي', e: 'Common' }, { k: 'r2', n: 'نادر', e: 'Rare' }, { k: 'r3', n: 'ملحمي', e: 'Epic' }, { k: 'r4', n: 'أسطوري', e: 'Legendary' }];
+const RK = {}; ['', 'saluqi spear sword archer shield horse nasnas miqla khanjar ghawwas wolf malik zarqa hatim nasir juha rock oil sand bwall bsand', 'falcon ayyar camel naft hakim leopard falcons oryx tabbal hyena ostrich tfaq warl antar zeer majid yazan shammar imru kulayb marjana jazari scorp luban net bees btower bfire', 'manj himara ghoul scorpion lion elephant howdaj cata ram falaki zenobia yarubi abuzayd jazia tariq sindbad shehrazad mawiya arwa firnas thunder call banner hail bcannon bbal', 'duways daryah rukh dragon seadrake silat hamah ifrit hayya saladin baybars marid anqa julnar qutuz saqr hayy meteor'].forEach((l, i) => l.split(' ').forEach(k => { if (k) RK[k] = i; }));
+export const RARE = k => RK[k] || 1;
+// مستوى الفرق الجديدة يرتفع مع الحملة، فلا تبدأ الدمج من الصفر كل مرة
+export const recruit = stage => 1 + Math.min(4, Math.floor((stage - 1) / 7));
 
 // قذائف يضعها اللاعب بين قلاعه ويطلقها أثناء الحرب
 export const SHELLS = {
@@ -95,12 +122,20 @@ export const SHELLS = {
   luban: { name: 'دخان اللبان', cd: 30, r: 3, color: 0xf4e6c4, friendly: 1, desc: 'بخور ظفار: يداوي جنودك ويحميهم.' },
   thunder: { name: 'رعد الجبل', cd: 30, r: 2.5, color: 0x74c8ff, desc: 'يشلّ من يصيبه ثانيتين.' },
   sand: { name: 'دوّامة الرمل', cd: 28, r: 3, color: 0xe0ad63, desc: 'تدفع الخصوم إلى الخلف وتبطّئهم.' },
+  net: { name: 'شبكة الصيّاد', cd: 25, r: 2.7, color: 0xd8c08a, desc: 'تثبّت من تحتها ثانيتين ونصف، وتُنزل الطائر إلى الأرض.' },
+  bees: { name: 'خليّة النحل', cd: 27, r: 2.6, color: 0xffc62e, desc: 'سرب يلسع ست ثوانٍ كل من يبقى في مكانه.' },
+  call: { name: 'سهم الفزعة', cd: 32, r: 1.6, color: 0x25c0b2, desc: 'إشارة ينزل عندها أربعة رمّاحة من قومك.' },
+  banner: { name: 'راية الحرب', cd: 30, r: 3.2, color: 0xe8443a, friendly: 1, desc: 'جنودك حولها يضربون أقوى 30% سبع ثوانٍ.' },
+  hail: { name: 'بَرَد الشتاء', cd: 30, r: 3, color: 0xbfe9ff, desc: 'يؤذي ويبطّئ مساحة واسعة خمس ثوانٍ.' },
+  meteor: { name: 'النيزك', cd: 40, r: 2.4, color: 0xff5a1f, desc: 'أثقل قذيفة في اللعبة، وتترك الأرض مشتعلة.' },
 };
 
 export const BUILDS = {
   btower: { name: 'برج نبّالة', cost: 4, hp: 950, dmg: 70, as: .9, rg: 6, r: .7, air: 1, shot: 'arrow', desc: 'يرمي كل من يقترب، حتى الطائر.' },
   bcannon: { name: 'مدفع نحاس', cost: 5, hp: 850, dmg: 170, as: 1.9, rg: 5.6, r: .7, splash: 1.4, shot: 'ball', desc: 'قذيفة تصيب مجموعة على الأرض.' },
   bwall: { name: 'سور', cost: 2, hp: 1500, dmg: 0, as: 9, rg: 0, r: .95, desc: 'يوقف المشاة ويكسب لك وقتًا.' },
+  bbal: { name: 'قوس الزيار', cost: 5, hp: 900, dmg: 430, as: 3.1, rg: 7.4, r: .7, air: 1, shot: 'arrow', desc: 'سهم ثقيل يصيب الكبار والطائر من بعيد.' },
+  bfire: { name: 'خندق النار', cost: 3, hp: 1, dmg: 0, as: 9, rg: 0, r: 0, trap: 1, desc: 'يحرق كل من يمشي فوقه على الأرض.' },
   bsand: { name: 'رمال متحركة', cost: 2, hp: 1, dmg: 0, as: 9, rg: 0, r: 0, trap: 1, desc: 'تبطّئ من يمشي عليها إلى النصف.' },
 };
 
@@ -125,9 +160,22 @@ export const HEROES = {
   shehrazad: { name: 'شهرزاد', title: 'راوية الليالي', era: 'ألف ليلة وليلة', type: 'أسطورة', hp: 1450, dmg: 140, as: 1.1, rg: 5.6, sp: 1.2, r: .37, air: 1, shot: 'light', abl: 'حكاية الليلة', adesc: 'ينام الخصوم القريبون ويتعافى جيشك.', bio: 'أنقذت نفسها وبنات مدينتها بالحكايات.' },
   shammar: { name: 'شمّر يهرعش', title: 'ملك سبأ وحمير', era: 'القرن الثالث', type: 'قائد', hp: 3000, dmg: 155, as: 1.2, rg: .8, sp: 1.15, r: .46, abl: 'سدّ مأرب', adesc: 'يبني ثلاثة أسوار أمامه 14 ثانية.', bio: 'وحّد ممالك اليمن القديم في أواخر القرن الثالث.' },
   julnar: { name: 'جلنار البحرية', title: 'راكبة التنين', era: 'ألف ليلة وليلة', type: 'أسطورة', hp: 2100, dmg: 185, as: 1.3, rg: 3.2, sp: 1.6, r: .7, air: 1, fly: 1, splash: 1.4, shot: 'ice', abl: 'زفير الأعماق', adesc: 'صقيع واسع يؤذي ويبطّئ خمس ثوانٍ.', bio: 'أميرة من مملكة البحر في الليالي، ونعطيها هنا تنينًا.' },
+  nasir: { name: 'ناصر بن مرشد', title: 'موحّد عُمان', era: 'القرن السابع عشر', type: 'قائد', hp: 2500, dmg: 160, as: 1.05, rg: .8, sp: 1.35, r: .44, abl: 'حشد القبائل', adesc: 'يستدعي ثلاثة رمّاحة وسيّافين.', bio: 'أول أئمة اليعاربة، بويع عام 1624 وجمع قبائل عُمان.' },
+  juha: { name: 'جحا', title: 'صاحب الحمار', era: 'حكايات الناس', type: 'أسطورة', hp: 2000, dmg: 130, as: 1.1, rg: .8, sp: 1.6, r: .5, mount: 1, abl: 'يوم لك ويوم عليهم', adesc: 'مرة يضحّك الخصوم فيقفون، ومرة يداوي جيشك، ومرة يجيب لك ماء.', bio: 'بطل النوادر من المغرب إلى الخليج، ونكتته فيها حكمة.' },
+  imru: { name: 'امرؤ القيس', title: 'الملك الضلّيل', era: 'القرن السادس', type: 'قائد', hp: 1800, dmg: 150, as: 1.05, rg: 4.8, sp: 1.75, r: .5, air: 1, mount: 1, shot: 'arrow', abl: 'رحلة الصيد', adesc: 'يطلق خمسة سلوقية على الخصم.', bio: 'ابن ملك كندة وصاحب المعلقة، عاش يطلب ثأر أبيه.' },
+  kulayb: { name: 'كليب بن ربيعة', title: 'سيّد تغلب', era: 'القرن الخامس', type: 'قائد', hp: 2800, dmg: 160, as: 1.15, rg: .8, sp: 1.25, r: .46, abl: 'حِمى كليب', adesc: 'يبعد الخصوم عنه ويعطي من حوله درعًا.', bio: 'كان يحمي الأرض فلا يدخلها أحد، ومقتله أشعل حرب البسوس.' },
+  marjana: { name: 'مرجانة', title: 'صاحبة الجرار', era: 'ألف ليلة وليلة', type: 'أسطورة', hp: 1600, dmg: 175, as: .95, rg: .7, sp: 1.6, r: .37, abl: 'جرار الزيت', adesc: 'تشعل النار تحت ثلاثة خصوم.', bio: 'كشفت حيلة اللصوص الأربعين وأنقذت بيت علي بابا.' },
+  jazari: { name: 'بديع الزمان الجزري', title: 'أبو الآلات', era: 'القرن الثاني عشر', type: 'قائد', hp: 1700, dmg: 150, as: 1.2, rg: 4.4, sp: 1.2, r: .4, shot: 'ball', abl: 'الآلة العجيبة', adesc: 'يركّب برجًا يرمي وحده 16 ثانية.', bio: 'مهندس كتب عن خمسين آلة عام 1206، منها ساعة الفيل.' },
+  mawiya: { name: 'الملكة ماوية', title: 'ملكة تنوخ', era: 'القرن الرابع', type: 'قائد', hp: 2100, dmg: 175, as: 1.05, rg: 1, sp: 1.8, r: .55, mount: 1, abl: 'غارة الهجن', adesc: 'تستدعي هجّانين يرميان معها.', bio: 'قادت العرب ضد روما نحو عام 378 حتى طلبت الصلح.' },
+  arwa: { name: 'الملكة أروى', title: 'السيدة الحرّة', era: 'القرن الثاني عشر', type: 'قائد', hp: 1700, dmg: 145, as: 1.1, rg: 5.2, sp: 1.2, r: .38, air: 1, shot: 'light', abl: 'عمارة جبلة', adesc: 'ترمّم أكثر قلاعك تضررًا وتداوي من حولها.', bio: 'حكمت اليمن الصليحي عقودًا من مدينة جبلة، وبنت الطرق والمدارس.' },
+  firnas: { name: 'عباس بن فرناس', title: 'أول طيّار', era: 'القرن التاسع', type: 'قائد', hp: 1500, dmg: 155, as: 1.2, rg: 2.8, sp: 1.65, r: .5, air: 1, fly: 1, shot: 'light', abl: 'من فوق قرطبة', adesc: 'يرمي خمس قذائف على من تحته.', bio: 'عالم من الأندلس، تروي الكتب أنه حلّق بجناحين من ريش.' },
+  qutuz: { name: 'سيف الدين قطز', title: 'سلطان عين جالوت', era: 'القرن الثالث عشر', type: 'قائد', hp: 2700, dmg: 195, as: 1.15, rg: .8, sp: 1.4, r: .45, abl: 'ضربة السلطان', adesc: 'ضربة هائلة على أقوى خصم قريب تشلّه.', bio: 'سلطان المماليك الذي قاد الجيش في عين جالوت عام 1260.' },
+  saqr: { name: 'صقر قريش', title: 'عبد الرحمن الداخل', era: 'القرن الثامن', type: 'قائد', hp: 2300, dmg: 180, as: 1, rg: .8, sp: 1.55, r: .44, abl: 'أسراب الأندلس', adesc: 'يطلق ستة صقور تنقضّ على الخصم.', bio: 'نجا وحيدًا وعبر إلى الأندلس، وأسس إمارة قرطبة عام 756.' },
+  hayy: { name: 'حيّ بن يقظان', title: 'ربيب الغزالة', era: 'قصة ابن طفيل', type: 'أسطورة', hp: 2200, dmg: 170, as: 1, rg: .8, sp: 1.65, r: .42, abl: 'نداء الوحوش', adesc: 'يأتيه أسد ونمر يقاتلان معه.', bio: 'ولد في جزيرة بلا بشر وربّته غزالة، وعرف العالم بعقله.' },
 };
 // ميزة دائمة يعطيها البطل للجيش كله. t: لمن، والباقي مضاعفات
 export const AURA = {
+  nasir: [{ t: 'melee', hp: 1.12 }, 'مشاة السيف والرمح: صحة +12%'], juha: [{ water: 1.08 }, 'الماء أسرع 8%'], imru: [{ t: 'mount', sp: 1.12, dmg: 1.08 }, 'الخيل والهجن أسرع 12% وأقوى 8%'], kulayb: [{ t: 'all', hp: 1.07 }, 'صحة الجيش +7%'], marjana: [{ t: 'melee', dmg: 1.12 }, 'مشاة السيف والرمح: ضرب +12%'], jazari: [{ shell: 1.25 }, 'القذائف تجهز أسرع 25%'], mawiya: [{ t: 'mount', hp: 1.18 }, 'الخيل والهجن: صحة +18%'], arwa: [{ fort: 1.15 }, 'القلاع أقوى 15%'], firnas: [{ t: 'fly', hp: 1.2 }, 'الطائر: صحة +20%'], qutuz: [{ t: 'all', dmg: 1.07 }, 'ضرب الجيش +7%'], saqr: [{ t: 'fly', dmg: 1.18, sp: 1.1 }, 'الطائر يضرب أقوى 18% وأسرع'], hayy: [{ t: 'beast', hp: 1.12, dmg: 1.12 }, 'الوحوش: صحة وضرب +12%'],
   malik: [{ t: 'mount', dmg: 1.2 }, 'الخيل والهجن ضربها +20%'], zarqa: [{ t: 'shot', rg: 1.12 }, 'مدى الرماة +12%'], antar: [{ t: 'melee', dmg: 1.12 }, 'ضرب المشاة +12%'], hatim: [{ water: 1.12 }, 'الماء أسرع 12%'], zeer: [{ self: 1, leech: .3 }, 'يسترد صحته من ضرباته'], zenobia: [{ t: 'shot', as: 1.12 }, 'رمي الرماة أسرع 12%'], yazan: [{ t: 'all', hp: 1.1 }, 'صحة الجيش +10%'], yarubi: [{ shell: 1.3 }, 'القذائف تجهز أسرع 30%'], saladin: [{ t: 'all', dmg: 1.08 }, 'ضرب الجيش +8%'], sindbad: [{ t: 'fly', dmg: 1.2 }, 'ضرب الطائر +20%'], marid: [{ t: 'leg', hp: 1.15 }, 'صحة الأساطير +15%'], anqa: [{ t: 'fly', hp: 1.2 }, 'صحة الطائر +20%'],
   tariq: [{ t: 'all', sp: 1.12 }, 'حركة الجيش أسرع 12%'], baybars: [{ t: 'mount', hp: 1.2 }, 'صحة الخيل والهجن +20%'], majid: [{ water: 1.06, shell: 1.15 }, 'الماء +6% والقذائف +15%'], abuzayd: [{ t: 'melee', sp: 1.15 }, 'المشاة أسرع 15%'], jazia: [{ t: 'shot', hp: 1.15 }, 'صحة الرماة +15%'], shehrazad: [{ abl: 1.2 }, 'قدرات البطلين أسرع 20%'], shammar: [{ fort: 1.12 }, 'صحة القلاع +12%'], julnar: [{ t: 'leg', dmg: 1.12 }, 'ضرب الأساطير +12%'],
 };
@@ -153,16 +201,16 @@ export const THEMES = {
 
 const R = (id, name, theme, boss, bossName, pool, hero) => ({ id, name, theme, boss, bossName, pool, hero });
 export const REGIONS = [
-  R('desert', 'الربع الخالي', 'desert', 'ghoul', 'غول الرمال', ['spear', 'saluqi', 'sword', 'archer', 'nasnas', 'shield', 'leopard'], ['zeer', 'antar']),
-  R('coast', 'ساحل عُمان', 'coast', 'daryah', 'بو درياه الكبير', ['sword', 'archer', 'falcon', 'shield', 'naft', 'horse', 'nasnas', 'falcons', 'seadrake'], ['sindbad', 'majid']),
-  R('mountain', 'الجبل الأخضر', 'mountain', 'himara', 'حمارة القايلة العظمى', ['falcon', 'spear', 'horse', 'camel', 'himara', 'shield', 'manj', 'leopard', 'oryx', 'falcons'], ['malik', 'shammar']),
-  R('ruins', 'تدمر', 'ruins', 'rukh', 'رخ الأطلال', ['archer', 'horse', 'hakim', 'shield', 'manj', 'ayyar', 'camel', 'lion', 'elephant', 'scorpion'], ['zenobia', 'baybars']),
-  R('night', 'وادي الجن', 'night', 'dragon', 'تنين القمقم', ['ghoul', 'nasnas', 'duways', 'daryah', 'naft', 'hakim', 'rukh', 'dragon', 'scorpion'], ['marid', 'shehrazad']),
+  R('desert', 'الربع الخالي', 'desert', 'ghoul', 'غول الرمال', ['spear', 'saluqi', 'sword', 'archer', 'nasnas', 'shield', 'leopard', 'miqla', 'wolf', 'khanjar'], ['zeer', 'antar']),
+  R('coast', 'ساحل عُمان', 'coast', 'daryah', 'بو درياه الكبير', ['sword', 'archer', 'falcon', 'shield', 'naft', 'horse', 'nasnas', 'falcons', 'seadrake', 'ghawwas', 'tfaq', 'khanjar'], ['sindbad', 'majid']),
+  R('mountain', 'الجبل الأخضر', 'mountain', 'himara', 'حمارة القايلة العظمى', ['falcon', 'spear', 'horse', 'camel', 'himara', 'shield', 'manj', 'leopard', 'oryx', 'falcons', 'tabbal', 'hyena', 'warl'], ['nasir', 'shammar']),
+  R('ruins', 'تدمر', 'ruins', 'rukh', 'رخ الأطلال', ['archer', 'horse', 'hakim', 'shield', 'manj', 'ayyar', 'camel', 'lion', 'elephant', 'scorpion', 'howdaj', 'cata', 'ram', 'falaki', 'ostrich'], ['zenobia', 'mawiya']),
+  R('night', 'وادي الجن', 'night', 'dragon', 'تنين القمقم', ['ghoul', 'nasnas', 'duways', 'daryah', 'naft', 'hakim', 'rukh', 'dragon', 'scorpion', 'silat', 'hamah', 'ifrit', 'hayya'], ['marid', 'shehrazad']),
 ];
 export const STAGES = REGIONS.length * 6;
 
 // ما يُفتح بعد إنهاء كل مرحلة: u وحدة، h بطل، s قذيفة
-export const UNLOCK = { 1: ['s:oil'], 2: ['u:falcon'], 3: ['u:nasnas', 'h:antar'], 4: ['s:scorp', 'u:falcons'], 5: ['h:hatim', 'u:leopard'], 6: ['u:ghoul', 'h:zeer'], 7: ['u:naft', 's:luban'], 8: ['h:majid'], 9: ['u:hakim', 'u:oryx'], 10: ['u:ayyar', 's:thunder'], 11: ['h:zenobia'], 12: ['u:daryah', 'h:sindbad'], 13: ['u:camel', 's:sand'], 14: ['h:abuzayd'], 15: ['u:manj', 'u:scorpion'], 16: ['h:yazan'], 17: ['u:lion'], 18: ['u:himara', 'h:shammar'], 19: ['h:jazia'], 20: ['u:elephant'], 21: ['h:tariq'], 22: ['u:seadrake'], 23: ['h:yarubi'], 24: ['u:rukh', 'h:baybars'], 25: ['h:shehrazad'], 26: ['h:saladin'], 27: ['h:marid'], 28: ['u:duways', 'h:julnar'], 29: ['u:dragon'], 30: ['h:anqa'] };
+export const UNLOCK = Object.fromEntries(`s:oil u:miqla|u:falcon u:wolf|u:nasnas h:antar|s:scorp u:falcons|h:hatim u:leopard u:khanjar|u:ghoul h:zeer|u:naft s:luban h:nasir|h:majid u:ghawwas s:net|u:hakim u:oryx h:juha|u:ayyar s:thunder u:tabbal|h:zenobia u:hyena h:imru|u:daryah h:sindbad|u:camel s:sand h:kulayb|h:abuzayd u:ostrich s:bees|u:manj u:scorpion|h:yazan u:tfaq h:marjana|u:lion s:call u:warl|u:himara h:shammar h:jazari|h:jazia u:howdaj s:banner|u:elephant h:mawiya|h:tariq u:cata h:arwa|u:seadrake h:firnas|h:yarubi u:falaki s:hail|u:rukh h:baybars|h:shehrazad u:ram h:qutuz|h:saladin u:hamah|h:marid u:silat s:meteor|u:duways h:julnar h:saqr|u:dragon u:ifrit|h:anqa u:hayya h:hayy`.split('|').map((l, i) => [i + 1, l.split(' ')]));
 
 export const EMOTES = ['حيّاك الله', 'كفو!', 'قوية!', 'هاردلك', 'لعبة حلوة', 'وين الفزعة؟'];
 
@@ -174,7 +222,7 @@ export const TASKS = [
   { k: 'dep', n: 20, t: 'انشر 20 مجموعة أثناء القتال', g: 200 }, { k: 'abl', n: 5, t: 'استخدم قدرة بطلك 5 مرات', g: 200 },
   { k: 'horn', n: 3, t: 'انفخ بوق الكرّ والفرّ 3 مرات', g: 180 }, { k: 'arena', n: 2, t: 'هاجم خصمين في الساحة', g: 260 },
   { k: 'up', n: 1, t: 'طوّر جيش حرب أو بطلًا', g: 180 }, { k: 'camp', n: 1, t: 'أكمل مرحلة في الحملة', g: 260 },
-  { k: 'clean', n: 1, t: 'انتصر بدون أن تخسر قلعة', g: 300 }, { k: 'quick', n: 1, t: 'انتصر في أقل من 90 ثانية', g: 300 }, { k: 'small', n: 1, t: 'انتصر بعشر فرق أو أقل في المربعات', g: 320 }, { k: 'goal', n: 1, t: 'أكمل مرحلة لها هدف خاص', g: 320 }, { k: 'hold', n: 1, t: 'انتصر والبطلان على «يدافع»', g: 280 }, { k: 'plan', n: 1, t: 'عدّل خط جيشك', g: 150 }, { k: 'merge', n: 2, t: 'ادمج فرقتين في خط الجيش', g: 180 }, { k: 'shl', n: 4, t: 'أطلق 4 قذائف', g: 220 }, { k: 'kill', n: 60, t: 'اهزم 60 مقاتلًا', g: 240 },
+  { k: 'clean', n: 1, t: 'انتصر بدون أن تخسر قلعة', g: 300 }, { k: 'quick', n: 1, t: 'انتصر في أقل من 90 ثانية', g: 300 }, { k: 'small', n: 1, t: 'انتصر بعشر فرق أو أقل في المربعات', g: 320 }, { k: 'goal', n: 1, t: 'أكمل مرحلة لها هدف خاص', g: 320 }, { k: 'hold', n: 1, t: 'انتصر والبطلان على «يدافع»', g: 280 }, { k: 'plan', n: 1, t: 'عدّل خط جيشك', g: 150 }, { k: 'merge', n: 2, t: 'ادمج فرقًا متشابهة مرتين', g: 180 }, { k: 'shl', n: 4, t: 'أطلق 4 قذائف', g: 220 }, { k: 'kill', n: 60, t: 'اهزم 60 مقاتلًا', g: 240 },
 ];
 export const STREAK = [{ g: 200 }, { g: 300 }, { p: 10 }, { g: 500 }, { p: 15 }, { g: 800 }, { p: 40 }];
 
@@ -183,4 +231,4 @@ export const CHESTS = { free: { name: 'مندوس الوقت', n: 7, every: 3 * 
 export const PRESETDECK = ['spear', 'sword', 'archer', 'shield', 'horse', 'saluqi'];
 
 // معاملات توازن خط الجيش والأبطال، يحسبها tools/units.mjs حتى تتساوى القيمة مقابل الثمن
-export const TUNE = { saluqi: 1.24, spear: 0.67, sword: 1.00, archer: 0.86, falcon: 1.09, ayyar: 1.22, shield: 0.89, horse: 1.04, camel: 1.03, naft: 0.43, hakim: 1.08, manj: 1.80, nasnas: 1.27, himara: 1.10, ghoul: 1.06, duways: 0.83, daryah: 0.62, rukh: 0.74, leopard: 1.18, falcons: 0.67, oryx: 0.88, scorpion: 0.98, lion: 0.82, elephant: 0.50, dragon: 0.47, seadrake: 0.50, malik: 1.00, zarqa: 1.80, antar: 1.02, hatim: 1.75, zeer: 1.43, zenobia: 0.92, yazan: 0.78, yarubi: 1.60, saladin: 1.00, sindbad: 1.45, marid: 1.02, anqa: 0.81, tariq: 1.34, baybars: 0.85, majid: 1.41, abuzayd: 0.75, jazia: 0.90, shehrazad: 1.75, shammar: 1.79, julnar: 1.00 };
+export const TUNE = { saluqi: 1.21, spear: 0.67, sword: 1.00, archer: 0.78, falcon: 0.98, ayyar: 1.14, shield: 0.92, horse: 1.00, camel: 0.87, naft: 0.39, hakim: 0.86, manj: 1.90, nasnas: 1.43, himara: 1.10, ghoul: 1.06, duways: 0.84, daryah: 0.56, rukh: 0.64, leopard: 1.18, falcons: 0.63, oryx: 0.93, scorpion: 1.01, lion: 0.82, elephant: 0.47, dragon: 0.35, seadrake: 0.40, malik: 1.00, zarqa: 1.96, antar: 0.91, hatim: 2.00, zeer: 1.25, zenobia: 0.82, yazan: 0.64, yarubi: 1.97, saladin: 1.03, sindbad: 1.70, marid: 1.21, anqa: 0.74, tariq: 1.87, baybars: 0.76, majid: 1.90, abuzayd: 0.73, jazia: 0.93, shehrazad: 1.88, shammar: 1.86, julnar: 0.83, miqla: 0.84, khanjar: 0.67, ghawwas: 0.76, wolf: 1.42, tabbal: 1.46, hyena: 1.08, ostrich: 0.99, tfaq: 1.07, warl: 0.72, howdaj: 0.76, cata: 0.83, ram: 1.10, falaki: 0.41, silat: 0.75, hamah: 0.86, ifrit: 0.43, hayya: 0.40, nasir: 0.97, juha: 1.56, imru: 1.77, kulayb: 0.74, marjana: 1.08, jazari: 1.40, mawiya: 0.65, arwa: 2.00, firnas: 1.23, qutuz: 1.18, saqr: 1.17, hayy: 1.34 };
