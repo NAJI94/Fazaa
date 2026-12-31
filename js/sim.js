@@ -41,7 +41,7 @@ export class Sim {
       sd.L.forEach(q => { const p = SITES[q.site] || SITES[0], e = this.add({ s, k: 'lnch', shl: q.k, st: 1, x: this.fx(s, p[0]), y: this.fy(s, p[1]), hp: 1500 * fl, max: 1500 * fl, dmg: 0, as: 9, rg: 0, r: .6, sp: 0 }); q.eid = e.id; });
     });
   }
-  giantIn(G) { this.G = G; const e = this.add({ s: 1, k: G.k, giant: 1, boss: 1, x: 9, y: 27.5, hp: 1e9, max: 1e9, dmg: 620, as: 1.8, rg: 1.7, sp: .62, r: 2.8, air: 1, splash: 3, fly: G.fly ? 1 : 0, bld: 0, min: 0, rank: 6, hide: 0, charm: 0, charge: 0, run: 0, spawn: 0, life: 0, guard: null, arm: 1, multi: 0, line: 0, lv: 10, shot: G.k === 'g6' ? 'fire' : '', gp: 6 }); this.gid = e.id; }
+  giantIn(G) { this.G = G; const e = this.add({ s: 1, k: G.k, giant: 1, boss: 1, x: 9, y: 27.5, hp: 1e9, max: 1e9, dmg: 620, as: 1.8, rg: 1.7, sp: .62, r: 2.8, air: 1, splash: 3, fly: 0, bld: 0, min: 0, rank: 6, hide: 0, charm: 0, charge: 0, run: 0, spawn: 0, life: 0, guard: null, arm: 1, multi: 0, line: 0, lv: 10, shot: G.k === 'g6' ? 'fire' : '', gp: 6 }); this.gid = e.id; }
   weakTo(by, w) { if (!by) return false; const f = UNITS[by.k]; switch (w) { case 'shot': return !!by.shot && !by.fly && !by.st; case 'fire': return !!by.burn || by.shot === 'fire' || by.z === 'fire'; case 'fly': return !!by.fly; case 'air': return !!by.air && !by.st; case 'splash': return by.splash > 0 && !by.st; case 'beast': return !!f && f.kind === 'وحش'; case 'mount': return !!by.mount; } return false; }
   giantPow(u) { // قدرة العملاق
     const G = this.G, near = r => this.foes(1, u.x, u.y, r).filter(e => !e.fort), rage = 1 + Math.floor(this.tick / 400) * .3; this.ev.push({ e: 'gpow', k: G.pow, x: u.x, y: u.y });
@@ -271,7 +271,9 @@ export class Sim {
   go(u, gx, gy, sp) {
     let tx = gx, ty = gy;
     if (!u.fly) {
-      const below = u.y < R0 - .05, above = u.y > R1 + .05, gb = gy < 16;
+      // من يقف عند حافة الماء خارج الجسر يُعدّ على ضفته، وإلا حاول العبور في الماء وعلق مكانه
+      let on = false; for (let i = 0; i < 3; i++) { const a = u.x - BRIDGES[i]; if ((a < 0 ? -a : a) <= BHALF[i] - .2) on = true; }
+      const below = u.y < R0 - .05 || (!on && u.y < 16), above = u.y > R1 + .05 || (!on && u.y >= 16), gb = gy < 16;
       if ((below && !gb && gy > R0) || (above && gb && gy < R1)) {
         let bi = 0, bd = 1e9; for (let i = 0; i < 3; i++) { const a = u.x - BRIDGES[i], c = gx - BRIDGES[i]; const d = (a < 0 ? -a : a) + (c < 0 ? -c : c) * .8 - (i === 1 ? .4 : 0); if (d < bd) { bd = d; bi = i; } }
         const bx = BRIDGES[bi], hw = BHALF[bi] - .35, ex = below ? R0 - .4 : R1 + .4; const near = u.x > bx - hw && u.x < bx + hw;
@@ -329,7 +331,7 @@ export class Sim {
       if (u.life > 0) { u.life -= DT; if (u.life <= 0) { u.dead = 1; if (!u.st) this.S[u.s].count--; this.ev.push({ e: 'die', id: u.id, k: u.k, s: u.s, x: u.x, y: u.y, st: u.st }); continue; } }
       if (u.poi > 0) { u.poi -= DT; if ((T + u.id) % 10 === 0) { this.hurt(u, u.poiD * .5, null); if (u.dead) continue; } }
       if (u.buff > 0) u.buff -= DT; if (u.slow > 0) u.slow -= DT; if (u.hide > 0) u.hide -= DT; if (u.cd > 0) u.cd -= DT; if (u.rage > 0) u.rage -= DT;
-      if (u.giant) { u.stun = 0; u.slow = 0; u.poi = Math.min(u.poi, 4); if (this.G.fly) u.fly = T % 360 < 190 ? 1 : 0; u.gp -= DT; if (u.gp <= 0) { u.gp = Math.max(4.5, 8.5 - T / 500); this.giantPow(u); if (this.over) return; } u.dmg = 620 * (1 + Math.floor(T / 400) * .3); }
+      if (u.giant) { u.stun = 0; u.slow = 0; u.poi = Math.min(u.poi, 4); if (this.G.fly) u.fly = T % 360 >= 190 ? 1 : 0; u.gp -= DT; if (u.gp <= 0) { u.gp = Math.max(4.5, 8.5 - T / 500); this.giantPow(u); if (this.over) return; } u.dmg = 620 * (1 + Math.floor(T / 400) * .3); }
       if (u.stun > 0) { u.stun -= DT; continue; }
       if (u.trap || (u.st && !u.dmg)) continue;
       const sd = this.S[u.s], as = u.as * (u.rage > 0 || (u.ult === 'ghoul' && u.hp < u.max * .5) ? .5 : 1);
@@ -348,7 +350,7 @@ export class Sim {
       }
       let t = u.tgt ? this.get(u.tgt) : null; if (!this.valid(u, t)) t = null; if (t && u.hold) { const hx = t.x - u.hx, hy = t.y - u.hy; if (hx * hx + hy * hy > 80) t = null; }
       if (!t || (T + u.id) % 6 === 0) { const keep = t && u.st; if (keep) { const dx = t.x - u.x, dy = t.y - u.y, q = u.rg + t.r + u.r; if (dx * dx + dy * dy > q * q) t = this.pick(u); } else t = this.pick(u); u.tgt = t ? t.id : 0; }
-      if (!t) { if (u.hold) { const dx = u.hx - u.x, dy = u.hy - u.y; if (dx * dx + dy * dy > .2) this.go(u, u.hx, u.hy, sp); continue; } if (u.guard) { const dx = u.guard.x - u.x, dy = u.guard.y - u.y; if (dx * dx + dy * dy > .2) this.go(u, u.guard.x, u.guard.y, sp); } continue; }
+      if (!t) { if (u.hold) { const dx = u.hx - u.x, dy = u.hy - u.y; if (dx * dx + dy * dy > .2) this.go(u, u.hx, u.hy, sp); continue; } if (u.guard) { const dx = u.guard.x - u.x, dy = u.guard.y - u.y; if (dx * dx + dy * dy > .2) this.go(u, u.guard.x, u.guard.y, sp); } else if (this.gid && !u.s) { const g = this.get(this.gid); if (g) { const dx = g.x - u.x, dy = g.y - u.y, q = g.r + u.r + .3; if (dx * dx + dy * dy > q * q) this.go(u, g.x, g.y, sp); } } continue; }
       const dx = t.x - u.x, dy = t.y - u.y, d = Math.sqrt(dx * dx + dy * dy), gap = d - t.r - (u.st ? 0 : u.r);
       if (gap <= u.rg) { if (d > .01) { u.fx = dx / d; u.fy = dy / d; } u.hide = u.cd <= 0 ? 0 : u.hide; if (u.cd <= 0) { u.cd = as; this.strike(u, t); if (this.over) return; } }
       else if (!u.st) this.go(u, t.x, t.y, sp);

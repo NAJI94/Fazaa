@@ -1,0 +1,11 @@
+// يبحث عن جنود واقفين بلا سبب: لا يتحركون ولا يضربون لمدة طويلة والمعركة جارية
+import { Sim, cleanSide } from '../js/sim.js'; import { stage, stageCfg, bot, raider, bestLine, rng } from '../js/gen.js'; import { UNITS, HEROES, SHELLS, DOCTRINES, TPS, GIANTS } from '../js/data.js';
+const N = +process.argv[2] || 40, SEC = 6, out = {}, ex = {}; let units = 0;
+const mine = (seed, st) => { const b = bot(seed, st); b.guard = false; b.plan = b.plan.filter(p => UNITS[p.id]); b.auto = true; return b; };
+const run = (name, cfg) => {
+  const s = new Sim(JSON.parse(JSON.stringify(cfg))), L = new Map(); let n = 0;
+  while (!s.over && n++ < 8000) { s.step(); for (const e of s.ev) if (e.e === 'heal') { } s.ev.length = 0;
+    for (const e of s.E) { if (e.st || e.dead || e.giant || e.guard || e.hold) { e.anim = 0; continue; } let q = L.get(e.id); if (!q) { L.set(e.id, q = { x: e.x, y: e.y, t: s.tick }); units++; } const dx = e.x - q.x, dy = e.y - q.y; if (dx * dx + dy * dy > .36 || e.anim || e.stun > 0 || e.spawn > 0) { q.x = e.x; q.y = e.y; q.t = s.tick; q.r = 0; } e.anim = 0;
+      if (s.tick - q.t > SEC * TPS && !q.r) { q.r = 1; const t = s.get(e.tgt), k = `${name} ${e.k}${e.fly ? '^' : ''} ${t ? '→' + t.k + (t.fly ? '^' : '') : e.heal ? 'يعالج' : 'بلا هدف'}`; out[k] = (out[k] || 0) + 1; ex[k] = ex[k] || `(${e.x.toFixed(1)},${e.y.toFixed(1)}) جهة${e.s}` + (t ? ` هدف(${t.x.toFixed(1)},${t.y.toFixed(1)}) مدى${e.rg}` : '') + ` ث${(s.tick / TPS) | 0}`; } } } };
+for (let i = 0; i < N; i++) { const st = 1 + i % 30; run('حملة', stageCfg(stage(st), mine(i * 31 + 5, st), i + 1)); run('ساحة', { seed: i + 1, sides: [mine(i * 17 + 1, 4 + i % 26), bot(i * 13 + 2, 4 + i % 26)], siege: 1 }); const l = q => { const s = cleanSide(raider(q, 5 + i % 25), 5); s.ai = .7; return s; }; run('مباشر', { seed: i + 1, fair: 1, sides: [l(i * 7 + 3), l(i * 11 + 4)] }); run('عملاق', { seed: i + 1, sides: [mine(i * 19 + 2, 6 + i % 24), { name: 'g', deck: ['spear', 'sword', 'archer', 'shield', 'horse', 'saluqi'], lv: {}, heroes: [], shells: [], plan: [], doctrine: 'qalb' }], giant: i % GIANTS.length, time: 120 }); }
+const l = Object.entries(out).sort((a, b) => b[1] - a[1]); console.log(N * 4, 'معركة،', units, 'جندي، واقفين:', l.reduce((a, b) => a + b[1], 0)); for (const [k, v] of l.slice(0, 14)) console.log(v, k, ex[k]);
